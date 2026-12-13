@@ -7,6 +7,7 @@ import {
   Minus,
   RotateCcw,
   Calendar as CalendarIcon,
+  Share2,
 } from 'lucide-react';
 import { SUBJECTS, WEEKLY_TIMETABLE } from '../data/timetableData';
 import {
@@ -94,6 +95,38 @@ export const TodaySchedule = ({
   const hasAnyMarkToday = academicPeriods.some(
     ({ idx }) => Boolean(attendanceRecords[`${dateStr}_period_${idx}_${userGroup}`])
   );
+
+  // Build ready-to-send WhatsApp summary URL
+  const handleShareWhatsApp = () => {
+    const lines = academicPeriods.map(({ period, idx }) => {
+      const isLab = period.type === 'lab_split';
+      const weight = period.durationHours || (isLab ? 2 : 1);
+      const selectedLab = isLab ? getLabForGroup(period, userGroup) : null;
+      const subjectKey = isLab ? selectedLab.subjectKey : period.subjectKey;
+      const short = SUBJECTS[subjectKey]?.short || subjectKey;
+      const st = attendanceRecords[`${dateStr}_period_${idx}_${userGroup}`];
+      const badge =
+        st === 'present'
+          ? '✅ P'
+          : st === 'absent'
+          ? '❌ A'
+          : st === 'holiday'
+          ? '⚪ Off'
+          : '⬜ —';
+      return `• ${short}${weight > 1 ? ` (${weight}h)` : ''}: ${badge}`;
+    });
+
+    const msg = [
+      `*CVRP CSE 4th Sem (${userGroup})* — ${formattedDate}`,
+      ...lines,
+      '',
+      `Overall: *${overallPercent}%* (${totalAttended}/${totalConducted} hrs)`,
+      'https://cvatt.netlify.app',
+    ].join('\n');
+
+    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div className="space-y-4">
@@ -226,6 +259,15 @@ export const TodaySchedule = ({
             {dayData?.fullDay} • {academicPeriods.length} classes
           </span>
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleShareWhatsApp}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-zinc-950 border border-emerald-500/30 transition-all cursor-pointer"
+              title="Share today's attendance on WhatsApp"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </button>
             <button
               type="button"
               onClick={() => onMarkAllDay(dateStr, dayCode, 'present')}
