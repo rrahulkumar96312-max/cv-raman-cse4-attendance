@@ -17,6 +17,18 @@ const parseLocalDateKey = (dateStr) => {
   return new Date(y, m - 1, d);
 };
 
+const syncToServer = async (method, payload) => {
+  try {
+    await fetch('/api/attendance', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // Offline or no backend running — localStorage keeps everything safe.
+  }
+};
+
 export function App() {
   // Active Lab Group (GR1 / GR2 / GR3)
   const [userGroup, setUserGroup] = useState(() => {
@@ -24,12 +36,15 @@ export function App() {
     return ['GR1', 'GR2', 'GR3'].includes(saved) ? saved : 'GR1';
   });
 
-  // Optional Student Profile (does NOT block first visit)
+  // Optional Student Profile & WhatsApp Sync Number (does NOT block first visit)
   const [studentName, setStudentName] = useState(() => {
     return localStorage.getItem('cvrp_student_name') || '';
   });
   const [regNumber, setRegNumber] = useState(() => {
     return localStorage.getItem('cvrp_reg_number') || '';
+  });
+  const [whatsappPhone, setWhatsappPhone] = useState(() => {
+    return localStorage.getItem('cvrp_whatsapp_phone') || '';
   });
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
@@ -60,6 +75,41 @@ export function App() {
   useEffect(() => {
     localStorage.setItem('cvrp_cse4_daily_records', JSON.stringify(attendanceRecords));
   }, [attendanceRecords]);
+
+  // Pull synced attendance from Netlify Postgres when WhatsApp number is set
+  useEffect(() => {
+    if (!whatsappPhone || whatsappPhone.length < 10) return;
+
+    let cancelled = false;
+    fetch(`/api/attendance?phone=${encodeURIComponent(whatsappPhone)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (data.student) {
+          if (data.student.name) {
+            setStudentName(data.student.name);
+            localStorage.setItem('cvrp_student_name', data.student.name);
+          }
+          if (data.student.regNumber) {
+            setRegNumber(data.student.regNumber);
+            localStorage.setItem('cvrp_reg_number', data.student.regNumber);
+          }
+          if (['GR1', 'GR2', 'GR3'].includes(data.student.labGroup)) {
+            setUserGroup(data.student.labGroup);
+          }
+        }
+        if (data.records && Object.keys(data.records).length > 0) {
+          setAttendanceRecords((prev) => ({ ...prev, ...data.records }));
+        }
+      })
+      .catch(() => {
+        // Offline or local dev without Netlify backend
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [whatsappPhone]);
 
   // Single source of truth: compute subject & overall stats directly from daily records
   const { subjectStats, totalAttended, totalConducted } = useMemo(() => {
@@ -108,25 +158,51 @@ export function App() {
   const overallPercent = calculatePercentage(totalAttended, totalConducted);
   const statusMeta = getStatusCategory(overallPercent, totalConducted);
 
-  const handleSaveProfile = (name, reg) => {
+  const handleSaveProfile = (name, reg, phone) => {
     setStudentName(name);
     setRegNumber(reg);
+    setWhatsappPhone(phone);
     localStorage.setItem('cvrp_student_name', name);
     localStorage.setItem('cvrp_reg_number', reg);
+    localStorage.setItem('cvrp_whatsapp_phone', phone);
     setIsProfileModalOpen(false);
+
+    if (phone && phone.length >= 10) {
+      syncToServer('PUT', {
+        phone,
+        name,
+        regNumber: reg,
+        labGroup: userGroup,
+      });
+    }
   };
 
   // Mark a single period (tapping the active status again unmarks it)
   const handleMarkPeriod = (recordKey, status) => {
+    const nextStatus = attendanceRecords[recordKey] === status ? null : status;
     setAttendanceRecords((prev) => {
       const next = { ...prev };
-      if (next[recordKey] === status) {
+      if (nextStatus === null) {
         delete next[recordKey];
       } else {
-        next[recordKey] = status;
+        next[recordKey] = nextStatus;
       }
       return next;
     });
+
+    if (whatsappPhone && whatsappPhone.length >= 10) {
+      const match = recordKey.match(/^(\d{4}-\d{2}-\d{2})_period_(\d+)_(GR[123])$/);
+      if (match) {
+        syncToServer('POST', {
+          phone: whatsappPhone,
+          labGroup: userGroup,
+          action: 'mark',
+          date: match[1],
+          periodIndex: Number(match[2]),
+          status: nextStatus,
+        });
+      }
+    }
   };
 
   // Mark every academic period on the selected date in one atomic update
@@ -134,16 +210,28 @@ export function App() {
     const dayData = WEEKLY_TIMETABLE[dayCode];
     if (!dayData) return;
 
+    const periodIndices = [];
     setAttendanceRecords((prev) => {
       const next = { ...prev };
       dayData.periods.forEach((period, idx) => {
         if (period.type === 'theory' || period.type === 'lab_split') {
-          const key = `${dateStr}_period_${idx}_${userGroup}`;
-          next[key] = status;
+          next[`${dateStr}_period_${idx}_${userGroup}`] = status;
+          periodIndices.push(idx);
         }
       });
       return next;
     });
+
+    if (whatsappPhone && whatsappPhone.length >= 10 && periodIndices.length > 0) {
+      syncToServer('POST', {
+        phone: whatsappPhone,
+        labGroup: userGroup,
+        action: 'batch',
+        date: dateStr,
+        periodIndices,
+        status,
+      });
+    }
   };
 
   // Clear all marks for the selected date & group
@@ -158,6 +246,15 @@ export function App() {
       });
       return next;
     });
+
+    if (whatsappPhone && whatsappPhone.length >= 10) {
+      syncToServer('POST', {
+        phone: whatsappPhone,
+        labGroup: userGroup,
+        action: 'clear',
+        date: dateStr,
+      });
+    }
   };
 
   const todayKey = formatDateKey(new Date());
@@ -206,6 +303,7 @@ export function App() {
         onClose={() => setIsProfileModalOpen(false)}
         initialName={studentName}
         initialReg={regNumber}
+        initialPhone={whatsappPhone}
         userGroup={userGroup}
         setUserGroup={setUserGroup}
         onSave={handleSaveProfile}
