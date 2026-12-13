@@ -42,6 +42,17 @@ export const normalizePhone = (input: string): string => {
   return String(input || '').replace(/\D/g, '');
 };
 
+/** Normalize an account ID: supports Telegram `tg:<digits>` or phone digits. */
+export const normalizeAccountId = (input: string): string => {
+  const raw = String(input || '').trim().toLowerCase();
+  if (raw.startsWith('tg:')) {
+    const digits = raw.slice(3).replace(/\D/g, '');
+    return digits.length >= 5 ? `tg:${digits}` : '';
+  }
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 10 ? digits : '';
+};
+
 /** Normalize a Postgres DATE value into `YYYY-MM-DD`. */
 export const formatDbDate = (value: string | Date): string => {
   if (typeof value === 'string') return value.slice(0, 10);

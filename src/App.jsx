@@ -76,9 +76,12 @@ export function App() {
     localStorage.setItem('cvrp_cse4_daily_records', JSON.stringify(attendanceRecords));
   }, [attendanceRecords]);
 
-  // Pull synced attendance from Netlify Postgres when WhatsApp number is set
+  const isSyncEnabled = (id) =>
+    typeof id === 'string' && (id.startsWith('tg:') ? id.length >= 8 : id.length >= 10);
+
+  // Pull synced attendance from Netlify Postgres when Sync ID / phone is set
   useEffect(() => {
-    if (!whatsappPhone || whatsappPhone.length < 10) return;
+    if (!isSyncEnabled(whatsappPhone)) return;
 
     let cancelled = false;
     fetch(`/api/attendance?phone=${encodeURIComponent(whatsappPhone)}`)
@@ -167,7 +170,7 @@ export function App() {
     localStorage.setItem('cvrp_whatsapp_phone', phone);
     setIsProfileModalOpen(false);
 
-    if (phone && phone.length >= 10) {
+    if (isSyncEnabled(phone)) {
       syncToServer('PUT', {
         phone,
         name,
@@ -190,7 +193,7 @@ export function App() {
       return next;
     });
 
-    if (whatsappPhone && whatsappPhone.length >= 10) {
+    if (isSyncEnabled(whatsappPhone)) {
       const match = recordKey.match(/^(\d{4}-\d{2}-\d{2})_period_(\d+)_(GR[123])$/);
       if (match) {
         syncToServer('POST', {
@@ -222,7 +225,7 @@ export function App() {
       return next;
     });
 
-    if (whatsappPhone && whatsappPhone.length >= 10 && periodIndices.length > 0) {
+    if (isSyncEnabled(whatsappPhone) && periodIndices.length > 0) {
       syncToServer('POST', {
         phone: whatsappPhone,
         labGroup: userGroup,
@@ -247,7 +250,7 @@ export function App() {
       return next;
     });
 
-    if (whatsappPhone && whatsappPhone.length >= 10) {
+    if (isSyncEnabled(whatsappPhone)) {
       syncToServer('POST', {
         phone: whatsappPhone,
         labGroup: userGroup,

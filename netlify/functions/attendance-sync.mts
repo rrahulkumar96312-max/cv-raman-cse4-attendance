@@ -4,7 +4,7 @@ import { LAB_GROUPS } from '../../src/data/timetableData.js';
 import {
   AttendanceRecordRow,
   formatDbDate,
-  normalizePhone,
+  normalizeAccountId,
 } from './lib/whatsappLogic.mts';
 
 const VALID_STATUSES = new Set(['present', 'absent', 'holiday']);
@@ -17,9 +17,9 @@ export default async (req: Request) => {
   // GET /api/attendance?phone=919876543210
   if (req.method === 'GET') {
     const url = new URL(req.url);
-    const phone = normalizePhone(url.searchParams.get('phone') || '');
-    if (phone.length < 10) {
-      return Response.json({ error: 'Valid phone number required' }, { status: 400 });
+    const phone = normalizeAccountId(url.searchParams.get('phone') || '');
+    if (!phone) {
+      return Response.json({ error: 'Valid phone or Telegram sync ID (tg:...) required' }, { status: 400 });
     }
 
     const [student] = await db.sql<{
@@ -59,9 +59,9 @@ export default async (req: Request) => {
   // PUT /api/attendance — upsert student profile
   if (req.method === 'PUT') {
     const body = await req.json().catch(() => null);
-    const phone = normalizePhone(body?.phone || '');
-    if (phone.length < 10) {
-      return Response.json({ error: 'Valid phone number required' }, { status: 400 });
+    const phone = normalizeAccountId(body?.phone || '');
+    if (!phone) {
+      return Response.json({ error: 'Valid phone or Telegram sync ID (tg:...) required' }, { status: 400 });
     }
     const name = String(body?.name || '').trim().slice(0, 80);
     const regNumber = String(body?.regNumber || '').trim().toUpperCase().slice(0, 30);
@@ -92,10 +92,10 @@ export default async (req: Request) => {
   // POST /api/attendance — mark, unmark, batch mark, or clear a day
   if (req.method === 'POST') {
     const body = await req.json().catch(() => null);
-    const phone = normalizePhone(body?.phone || '');
+    const phone = normalizeAccountId(body?.phone || '');
     const action = String(body?.action || '');
-    if (phone.length < 10) {
-      return Response.json({ error: 'Valid phone number required' }, { status: 400 });
+    if (!phone) {
+      return Response.json({ error: 'Valid phone or Telegram sync ID (tg:...) required' }, { status: 400 });
     }
 
     // Ensure student row exists before inserting records

@@ -26,13 +26,25 @@ export const ProfileModal = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const digits = phone.replace(/\D/g, '');
-    if (digits && digits.length < 10) {
-      setError('Enter a valid WhatsApp number with country code (e.g. 919876543210).');
-      return;
+    const raw = phone.trim().toLowerCase();
+    let syncId = '';
+    if (raw.startsWith('tg:')) {
+      const digits = raw.slice(3).replace(/\D/g, '');
+      if (digits.length < 5) {
+        setError('Enter a valid Telegram Sync ID (e.g. tg:123456789).');
+        return;
+      }
+      syncId = `tg:${digits}`;
+    } else if (raw) {
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 10) {
+        setError('Enter a valid phone (919876543210) or Telegram ID (tg:123456789).');
+        return;
+      }
+      syncId = digits;
     }
     setError('');
-    onSave(name.trim(), reg.trim().toUpperCase(), digits);
+    onSave(name.trim(), reg.trim().toUpperCase(), syncId);
   };
 
   return (
@@ -58,10 +70,10 @@ export const ProfileModal = ({
             <User className="w-5 h-5" />
           </div>
           <h3 className="text-lg font-bold tracking-tight text-zinc-100">
-            Student Profile & WhatsApp Sync
+            Student Profile & Bot Sync
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Optional — add your WhatsApp number to sync attendance between this app and the WhatsApp bot.
+            Optional — paste your Telegram Sync ID (<code className="text-zinc-300">tg:...</code> from <code className="text-zinc-300">/id</code>) to sync with the web app.
           </p>
         </div>
 
@@ -106,13 +118,13 @@ export const ProfileModal = ({
 
           <div>
             <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
-              WhatsApp Number (with country code)
+              Telegram Sync ID / Phone
             </label>
             <div className="relative">
               <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
-                type="tel"
-                placeholder="e.g. 919876543210"
+                type="text"
+                placeholder="e.g. tg:123456789 or 919876543210"
                 value={phone}
                 onChange={(e) => {
                   setPhone(e.target.value);
@@ -122,7 +134,7 @@ export const ProfileModal = ({
               />
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">
-              For India, start with <code className="text-zinc-300">91</code> + your 10-digit number (no spaces or `+`).
+              In Telegram bot, send <code className="text-zinc-300">/id</code> and paste the ID here.
             </p>
           </div>
 
