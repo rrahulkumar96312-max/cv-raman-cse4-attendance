@@ -24,6 +24,12 @@ const QUICK_KEYBOARD = {
 
 const VALID_STATUSES = new Set<AttendanceStatus>(['present', 'absent', 'holiday']);
 
+const getNextDayStr = (dateStr: string): string => {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + 1));
+  return dt.toISOString().slice(0, 10);
+};
+
 const buildTodayInlineKeyboard = (
   dateStr: string,
   periods: AcademicPeriod[],
@@ -48,6 +54,12 @@ const buildTodayInlineKeyboard = (
     rows.push([
       { text: '✅ All P', callback_data: `all:${dateStr}:present` },
       { text: '❌ All A', callback_data: `all:${dateStr}:absent` },
+      { text: '🔄 Status', callback_data: `status:${dateStr}` },
+    ]);
+  } else {
+    const nextDay = getNextDayStr(dateStr);
+    rows.push([
+      { text: `📅 View Next Day (${nextDay})`, callback_data: `day:${nextDay}` },
       { text: '🔄 Status', callback_data: `status:${dateStr}` },
     ]);
   }
@@ -186,6 +198,13 @@ const handleCallbackQuery = async (
     return;
   }
 
+  if (action === 'day') {
+    await callTelegram('answerCallbackQuery', { callback_query_id: queryId });
+    const updated = await buildTodayPayload(db, accountId, labGroup, dateStr);
+    await editTelegramMessage(chatId, messageId, updated.text, updated.inlineMarkup);
+    return;
+  }
+
   if (action === 'status') {
     await callTelegram('answerCallbackQuery', { callback_query_id: queryId });
     const rows = await db.sql<AttendanceRecordRow>`
@@ -308,14 +327,12 @@ const handleTextMessage = async (
   const cmd = parseWhatsAppCommand(normalizedText);
 
   if (cmd.type === 'help' || cmd.type === 'today') {
-    if (cmd.type === 'help') {
-      await sendTelegramText(
-        chatId,
-        `${formatHelpMessage(labGroup)}\n\n• *id* — Get your PWA sync ID`
-      );
-    }
     const { text, inlineMarkup } = await buildTodayPayload(db, accountId, labGroup, today);
-    await sendTelegramText(chatId, text, inlineMarkup);
+    const body =
+      cmd.type === 'help'
+        ? `👋 *CVRP CSE 4th Sem (${labGroup})*\nTap *P* / *A* / *Off* below to mark attendance:\n\n${text}`
+        : text;
+    await sendTelegramText(chatId, body, inlineMarkup);
     return;
   }
 
