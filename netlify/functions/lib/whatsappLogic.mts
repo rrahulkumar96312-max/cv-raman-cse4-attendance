@@ -149,7 +149,7 @@ export const parseWhatsAppCommand = (text: string): ParsedCommand => {
     return { type: 'name', name: nameMatch[1].trim() };
   }
 
-  const markMatch = lower.match(/^(p|present|a|absent|off|holiday|noclass)\s+(.+)$/);
+  const markMatch = lower.match(/^(?:mark\s+)?(p|present|a|absent|off|holiday|noclass)\s+(.+)$/);
   if (markMatch) {
     const verb = markMatch[1];
     const target = markMatch[2].trim();
@@ -172,9 +172,10 @@ export const findPeriodByTarget = (
 ): AcademicPeriod | null => {
   const q = target.toLowerCase().replace(/\s+/g, ' ').trim();
 
-  // 1-based class index (e.g. "p 1")
-  if (/^\d+$/.test(q)) {
-    const pos = Number(q) - 1;
+  // 1-based class index (e.g. "1", "sub1", "sub 1", "class 2", "period 3")
+  const indexMatch = q.match(/^(?:sub|subject|class|period)?\s*(\d+)$/);
+  if (indexMatch) {
+    const pos = Number(indexMatch[1]) - 1;
     return periods[pos] || null;
   }
 
@@ -212,12 +213,13 @@ export const formatHelpMessage = (labGroup: string): string =>
     `*CVRP CSE 4th Sem Attendance (${labGroup})*`,
     '',
     'Send any command:',
-    '• *today* — See today’s classes',
-    '• *all p* / *all a* — Mark whole day',
-    '• *p os* / *a dbms* / *off cn* — Mark by subject',
-    '• *p 1* / *a 2* — Mark by class number',
-    '• *clear* — Clear today’s marks',
+    '• *today* — See today’s classes + buttons',
     '• *status* — Overall & subject %',
+    '• *mark present sub1* — Mark class 1 Present',
+    '• *mark absent os* — Mark OS Absent',
+    '• *p os* / *a dbms* / *off cn* — Short form',
+    '• *all p* / *all a* — Mark whole day',
+    '• *clear* — Clear today’s marks',
     '• *gr1* / *gr2* / *gr3* — Change lab group',
     '• *name Rahul* — Save your name',
   ].join('\n');
