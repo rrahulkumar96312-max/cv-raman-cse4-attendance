@@ -60,7 +60,7 @@ export const ProfileModal = ({
             {isFirstTime ? 'Student Identification' : 'Edit Student Profile'}
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Enter your name and registration number for 3rd Sem CSE attendance tracking.
+            Enter your name and registration number for 4th Sem CSE attendance tracking.
           </p>
         </div>
 
@@ -108,28 +108,39 @@ export const ProfileModal = ({
             <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
               Practical Lab Group
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setUserGroup('GR1')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold font-mono transition-all ${
+                className={`py-2 px-2 rounded-xl border text-xs font-bold font-mono transition-all ${
                   userGroup === 'GR1'
                     ? 'bg-emerald-500 text-zinc-950 border-emerald-500 shadow-sm'
                     : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                Group 1 (GR1)
+                GR1
               </button>
               <button
                 type="button"
                 onClick={() => setUserGroup('GR2')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold font-mono transition-all ${
+                className={`py-2 px-2 rounded-xl border text-xs font-bold font-mono transition-all ${
                   userGroup === 'GR2'
                     ? 'bg-emerald-500 text-zinc-950 border-emerald-500 shadow-sm'
                     : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                Group 2 (GR2)
+                GR2
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserGroup('GR3')}
+                className={`py-2 px-2 rounded-xl border text-xs font-bold font-mono transition-all ${
+                  userGroup === 'GR3'
+                    ? 'bg-emerald-500 text-zinc-950 border-emerald-500 shadow-sm'
+                    : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                GR3
               </button>
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">

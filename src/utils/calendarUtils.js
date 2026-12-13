@@ -1,6 +1,7 @@
 // Calendar and Weekly/Monthly attendance utilities
 
 import { WEEKLY_TIMETABLE, SUBJECTS } from '../data/timetableData';
+import { getLabForGroup } from './attendanceUtils';
 
 export const getMonthName = (monthIndex) => {
   const months = [
@@ -65,11 +66,11 @@ export const getWeekStats = (weekStartDate, records, group = "GR1") => {
         if (period.type === "theory" || period.type === "lab_split") {
           const key = `${dateStr}_period_${idx}_${group}`;
           const status = records[key] || "unmarked";
-          const weight = period.type === "lab_split" ? 2 : 1;
+          const weight = period.durationHours || (period.type === "lab_split" ? 2 : 1);
           
           let subjKey = period.subjectKey;
           if (period.type === "lab_split") {
-            const lab = group === "GR2" ? period.gr2 : period.gr1;
+            const lab = getLabForGroup(period, group);
             subjKey = lab.subjectKey;
           }
 
@@ -159,11 +160,11 @@ export const getMonthStats = (year, monthIndex, records, group = "GR1") => {
           if (period.type === "theory" || period.type === "lab_split") {
             const key = `${dateStr}_period_${idx}_${group}`;
             const status = records[key] || "unmarked";
-            const weight = period.type === "lab_split" ? 2 : 1;
+            const weight = period.durationHours || (period.type === "lab_split" ? 2 : 1);
 
             let subjKey = period.subjectKey;
             if (period.type === "lab_split") {
-              const lab = group === "GR2" ? period.gr2 : period.gr1;
+              const lab = getLabForGroup(period, group);
               subjKey = lab.subjectKey;
             }
 

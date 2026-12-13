@@ -14,6 +14,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { SUBJECTS, WEEKLY_TIMETABLE } from '../data/timetableData';
+import { getLabForGroup } from '../utils/attendanceUtils';
 import { DualAttendanceCard } from './DualAttendanceCard';
 
 export const TodaySchedule = ({
@@ -64,7 +65,7 @@ export const TodaySchedule = ({
               {currentDayData.fullDay} Schedule
             </h2>
             <p className="text-sm text-zinc-400 mt-0.5">
-              Review and record your attendance for 3rd Sem classes at C.V. Raman Polytechnic.
+              Review and record your attendance for 4th Sem classes at C.V. Raman Polytechnic.
             </p>
           </div>
 
@@ -145,7 +146,7 @@ export const TodaySchedule = ({
                   <span>{period.time}</span>
                 </div>
                 <span className="font-semibold tracking-wide text-zinc-400">
-                  LUNCH BREAK (1:00 PM - 2:00 PM)
+                  LUNCH BREAK (12:30 PM - 1:30 PM)
                 </span>
                 <span className="text-[11px] text-zinc-600">60 mins</span>
               </div>
@@ -190,27 +191,55 @@ export const TodaySchedule = ({
             );
           }
 
+          if (period.type === "special") {
+            return (
+              <div 
+                key={`special-${index}`}
+                className="py-3.5 px-4 rounded-xl border border-zinc-800 bg-zinc-900/40 flex items-center justify-between flex-wrap gap-2 text-xs"
+              >
+                <div className="flex items-center gap-2 text-zinc-400 font-mono">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{period.time}</span>
+                </div>
+                <div className="font-medium text-zinc-200 flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 font-mono text-[11px]">
+                    {period.title}
+                  </span>
+                  {period.faculty && (
+                    <span className="text-zinc-400 text-[11px]">{period.faculty}</span>
+                  )}
+                </div>
+                <span className="text-zinc-500 font-mono text-[11px]">{period.room || 'RN-13'}</span>
+              </div>
+            );
+          }
+
           // Resolve Subject & Details
           let subjectKey = "";
           let facultyDisplay = "";
           let roomDisplay = "";
           let isLab = false;
           let durationNotice = "";
+          const weight = period.durationHours || (period.type === "lab_split" ? 2 : 1);
 
           if (period.type === "lab_split") {
             isLab = true;
-            const groupLab = userGroup === "GR2" ? period.gr2 : period.gr1;
+            const groupLab = getLabForGroup(period, userGroup);
             subjectKey = groupLab.subjectKey;
             facultyDisplay = groupLab.faculty;
             roomDisplay = groupLab.room;
-            durationNotice = "2-Hour Practical Lab Session";
+            durationNotice = `${weight}-Hour Practical Lab Session`;
           } else {
             subjectKey = period.subjectKey;
             facultyDisplay = period.faculty;
             roomDisplay = period.room;
+            if (weight > 1) {
+              durationNotice = `${weight}-Hour Session`;
+            }
           }
 
           const subject = SUBJECTS[subjectKey];
+          const isPractical = isLab || subject?.type === "Practical";
           const periodRecordKey = `${selectedDay}_period_${index}_${userGroup}`;
           const currentStatus = attendanceRecords[periodRecordKey] || "unmarked";
 
@@ -234,7 +263,7 @@ export const TodaySchedule = ({
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
                     subject?.badgeColor || 'bg-zinc-800 text-zinc-300 border-zinc-700'
                   }`}>
-                    {isLab ? "LAB" : "TH"}
+                    {isLab ? "LAB" : isPractical ? "PR" : "TH"}
                   </div>
 
                   <div className="min-w-0">
@@ -247,7 +276,7 @@ export const TodaySchedule = ({
                         <Clock className="w-3 h-3 text-zinc-500" />
                         {period.time}
                       </span>
-                      {isLab && (
+                      {durationNotice && (
                         <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                           {durationNotice}
                         </span>
@@ -281,7 +310,7 @@ export const TodaySchedule = ({
                   <div className="flex items-center gap-1.5">
                     {/* Mark Present */}
                     <button
-                      onClick={() => onMarkPeriod(periodRecordKey, subjectKey, "present", isLab ? 2 : 1)}
+                      onClick={() => onMarkPeriod(periodRecordKey, subjectKey, "present", weight)}
                       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         currentStatus === "present"
                           ? "bg-emerald-500 text-zinc-950 shadow-md ring-2 ring-emerald-500/30 font-bold"
@@ -294,7 +323,7 @@ export const TodaySchedule = ({
 
                     {/* Mark Absent */}
                     <button
-                      onClick={() => onMarkPeriod(periodRecordKey, subjectKey, "absent", isLab ? 2 : 1)}
+                      onClick={() => onMarkPeriod(periodRecordKey, subjectKey, "absent", weight)}
                       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                         currentStatus === "absent"
                           ? "bg-rose-500 text-zinc-950 shadow-md ring-2 ring-rose-500/30 font-bold"

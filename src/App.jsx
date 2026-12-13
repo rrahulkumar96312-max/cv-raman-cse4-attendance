@@ -15,13 +15,14 @@ import {
 import { 
   calculatePercentage, 
   getStatusCategory, 
-  getDayCodeFromDate 
+  getDayCodeFromDate,
+  getLabForGroup
 } from './utils/attendanceUtils';
 
 export function App() {
-  // 1. Persistent User Group (GR1 / GR2)
+  // 1. Persistent User Group (GR1 / GR2 / GR3)
   const [userGroup, setUserGroup] = useState(() => {
-    return localStorage.getItem('cvrp_cse3_user_group') || 'GR1';
+    return localStorage.getItem('cvrp_cse4_user_group') || 'GR1';
   });
 
   // 2. Student Identification (Name & Registration Number)
@@ -69,9 +70,9 @@ export function App() {
   const initialDay = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].includes(todayCode) ? todayCode : 'MON';
   const [selectedDay, setSelectedDay] = useState(initialDay);
 
-  // 6. Persistent Subject Attendance Stats (Fresh clean start)
+  // 6. Persistent Subject Attendance Stats (Fresh clean start for 4th Sem)
   const [subjectStats, setSubjectStats] = useState(() => {
-    const saved = localStorage.getItem('cvrp_cse3_clean_stats');
+    const saved = localStorage.getItem('cvrp_cse4_clean_stats');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -84,7 +85,7 @@ export function App() {
 
   // 7. Daily Attendance Marking Records (keyed by date and period, starts clean)
   const [attendanceRecords, setAttendanceRecords] = useState(() => {
-    const saved = localStorage.getItem('cvrp_cse3_clean_records');
+    const saved = localStorage.getItem('cvrp_cse4_clean_records');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -98,15 +99,15 @@ export function App() {
 
   // Save to localStorage on change
   useEffect(() => {
-    localStorage.setItem('cvrp_cse3_user_group', userGroup);
+    localStorage.setItem('cvrp_cse4_user_group', userGroup);
   }, [userGroup]);
 
   useEffect(() => {
-    localStorage.setItem('cvrp_cse3_clean_stats', JSON.stringify(subjectStats));
+    localStorage.setItem('cvrp_cse4_clean_stats', JSON.stringify(subjectStats));
   }, [subjectStats]);
 
   useEffect(() => {
-    localStorage.setItem('cvrp_cse3_clean_records', JSON.stringify(attendanceRecords));
+    localStorage.setItem('cvrp_cse4_clean_records', JSON.stringify(attendanceRecords));
   }, [attendanceRecords]);
 
   useEffect(() => {
@@ -219,11 +220,11 @@ export function App() {
     dayData.periods.forEach((period, idx) => {
       if (period.type === 'theory') {
         const key = `${dayCode}_period_${idx}_${userGroup}`;
-        handleMarkPeriod(key, period.subjectKey, status, 1);
+        handleMarkPeriod(key, period.subjectKey, status, period.durationHours || 1);
       } else if (period.type === 'lab_split') {
         const key = `${dayCode}_period_${idx}_${userGroup}`;
-        const lab = userGroup === 'GR2' ? period.gr2 : period.gr1;
-        handleMarkPeriod(key, lab.subjectKey, status, 2);
+        const lab = getLabForGroup(period, userGroup);
+        handleMarkPeriod(key, lab.subjectKey, status, period.durationHours || 2);
       }
     });
 
@@ -321,7 +322,7 @@ export function App() {
       {/* Footer */}
       <footer className="border-t border-zinc-900 bg-zinc-950 py-6 text-center text-xs text-zinc-500 font-mono">
         <p>
-          C.V. Raman Polytechnic, Bhubaneswar • CSE Department • 3rd Semester Winter-2026
+          C.V. Raman Polytechnic, Bhubaneswar • CSE Department • 4th Semester (W.E.F. 12.12.2026 to 17.04.2027)
         </p>
         <p className="mt-1 text-zinc-600">
           Compliant with SCTE&VT Odisha 75% Mandatory Attendance Norms

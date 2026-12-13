@@ -65,7 +65,7 @@ export const ClassRegisterCR = ({ userGroup }) => {
 
   const exportCSV = () => {
     const dateStr = new Date().toISOString().split('T')[0];
-    let csv = `C.V. RAMAN POLYTECHNIC - 3RD SEM CSE ATTENDANCE REGISTER\n`;
+    let csv = `C.V. RAMAN POLYTECHNIC - 4TH SEM CSE ATTENDANCE REGISTER\n`;
     csv += `Date: ${dateStr}, Subject: ${selectedSubject.code} - ${selectedSubject.name}, Faculty: ${selectedSubject.faculty}\n`;
     csv += `SL,Roll Number,Student Name,Group,Status\n`;
 
@@ -80,7 +80,7 @@ export const ClassRegisterCR = ({ userGroup }) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `CVRP_CSE3_RollCall_${selectedSubject.short}_${dateStr}.csv`);
+    link.setAttribute('download', `CVRP_CSE4_RollCall_${selectedSubject.short}_${dateStr}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -97,7 +97,7 @@ export const ClassRegisterCR = ({ userGroup }) => {
                 CR & Faculty Portal
               </span>
               <span className="text-xs text-zinc-400 font-mono">
-                Class Register Winter-2026
+                Class Register (Dec 2026 - Apr 2027)
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-100 mt-1">

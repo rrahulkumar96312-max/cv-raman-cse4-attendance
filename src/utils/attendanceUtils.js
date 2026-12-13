@@ -1,4 +1,4 @@
-// Attendance calculation utilities for 3rd Sem CSE
+// Attendance calculation utilities for 4th Sem CSE
 
 export const calculatePercentage = (attended, total) => {
   if (!total || total === 0) return 0;
@@ -107,12 +107,18 @@ export const formatDisplayDate = (date) => {
   });
 };
 
+export const getLabForGroup = (period, group = "GR1") => {
+  if (group === "GR3") return period.gr3 || period.gr1;
+  if (group === "GR2") return period.gr2 || period.gr1;
+  return period.gr1;
+};
+
 export const getClassesForGroup = (daySchedule, group = "GR1") => {
   if (!daySchedule || !daySchedule.periods) return [];
   
   return daySchedule.periods.map((period, idx) => {
     if (period.type === "lab_split") {
-      const selectedLab = group === "GR2" ? period.gr2 : period.gr1;
+      const selectedLab = getLabForGroup(period, group);
       return {
         ...period,
         uniqueId: `${daySchedule.name}-${idx}-${group}`,

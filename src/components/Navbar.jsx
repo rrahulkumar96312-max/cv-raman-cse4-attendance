@@ -52,7 +52,7 @@ export const Navbar = ({
                   <p className="text-xs text-zinc-400 truncate flex items-center gap-1.5 font-mono">
                     <span className="text-emerald-400 font-semibold">{regNumber}</span>
                     <span className="text-zinc-600">•</span>
-                    <span className="text-zinc-400 font-sans">3rd Sem CSE</span>
+                    <span className="text-zinc-400 font-sans">4th Sem CSE</span>
                   </p>
                 </div>
               </div>
@@ -106,6 +106,17 @@ export const Navbar = ({
                 }`}
               >
                 GR 2
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserGroup("GR3")}
+                className={`px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                  userGroup === "GR3"
+                    ? "bg-emerald-500 text-zinc-950 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                GR 3
               </button>
             </div>
 

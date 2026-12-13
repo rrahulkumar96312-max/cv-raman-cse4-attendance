@@ -28,7 +28,7 @@ import {
   getMonthName 
 } from '../utils/calendarUtils';
 import { SUBJECTS, WEEKLY_TIMETABLE } from '../data/timetableData';
-import { calculatePercentage, getStatusCategory } from '../utils/attendanceUtils';
+import { calculatePercentage, getStatusCategory, getLabForGroup } from '../utils/attendanceUtils';
 import { DualAttendanceCard } from './DualAttendanceCard';
 
 export const CalendarSummaryView = ({
@@ -45,14 +45,14 @@ export const CalendarSummaryView = ({
   // Navigation State
   const [activeSubTab, setActiveSubTab] = useState('calendar'); // 'calendar' | 'weekly' | 'monthly'
   const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(8); // September (0-indexed: 8 is September)
+  const [currentMonth, setCurrentMonth] = useState(11); // December (0-indexed: 11 is December)
   
-  // Selected date on calendar (default: 2026-09-25)
-  const [selectedDate, setSelectedDate] = useState(new Date(2026, 8, 25));
+  // Selected date on calendar (default: 2026-12-13)
+  const [selectedDate, setSelectedDate] = useState(new Date(2026, 11, 13));
 
   // Selected week for weekly view (start date of Monday)
   const [selectedWeekStart, setSelectedWeekStart] = useState(() => {
-    const d = new Date(2026, 8, 21); // Monday Sep 21, 2026
+    const d = new Date(2026, 11, 7); // Monday Dec 7, 2026
     return d;
   });
 
@@ -368,9 +368,9 @@ export const CalendarSummaryView = ({
                         </div>
                       );
                     }
-                    if (period.type === "free" || period.type === "study") {
+                    if (period.type === "free" || period.type === "study" || period.type === "special") {
                       return (
-                        <div key={`free-${idx}`} className="py-2 px-3 rounded-lg border border-zinc-800/60 bg-zinc-950/30 text-[11px] font-mono text-zinc-500 flex justify-between">
+                        <div key={`nonacad-${idx}`} className="py-2 px-3 rounded-lg border border-zinc-800/60 bg-zinc-950/30 text-[11px] font-mono text-zinc-400 flex justify-between">
                           <span>{period.time}</span>
                           <span>{period.title}</span>
                         </div>
@@ -382,10 +382,11 @@ export const CalendarSummaryView = ({
                     let isLab = false;
                     let faculty = period.faculty;
                     let room = period.room;
+                    const weight = period.durationHours || (period.type === "lab_split" ? 2 : 1);
 
                     if (period.type === "lab_split") {
                       isLab = true;
-                      const lab = userGroup === "GR2" ? period.gr2 : period.gr1;
+                      const lab = getLabForGroup(period, userGroup);
                       subjKey = lab.subjectKey;
                       faculty = lab.faculty;
                       room = lab.room;
@@ -416,9 +417,9 @@ export const CalendarSummaryView = ({
                               <span className="text-[10px] font-mono text-zinc-400">
                                 {period.time}
                               </span>
-                              {isLab && (
+                              {weight > 1 && (
                                 <span className="px-1.5 py-0.2 rounded text-[9px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                                  2h Lab
+                                  {weight}h {isLab ? 'Lab' : 'Session'}
                                 </span>
                               )}
                             </div>
@@ -430,7 +431,7 @@ export const CalendarSummaryView = ({
                           {/* Quick Toggle Buttons */}
                           <div className="flex items-center gap-1 shrink-0">
                             <button
-                              onClick={() => onMarkPeriod(recordKey, subjKey, "present", isLab ? 2 : 1)}
+                              onClick={() => onMarkPeriod(recordKey, subjKey, "present", weight)}
                               className={`p-1.5 rounded-lg transition-all ${
                                 currentStatus === 'present'
                                   ? 'bg-emerald-500 text-zinc-950 shadow-sm'
@@ -441,7 +442,7 @@ export const CalendarSummaryView = ({
                               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                             </button>
                             <button
-                              onClick={() => onMarkPeriod(recordKey, subjKey, "absent", isLab ? 2 : 1)}
+                              onClick={() => onMarkPeriod(recordKey, subjKey, "absent", weight)}
                               className={`p-1.5 rounded-lg transition-all ${
                                 currentStatus === 'absent'
                                   ? 'bg-rose-500 text-zinc-950 shadow-sm'
@@ -666,7 +667,7 @@ export const CalendarSummaryView = ({
                   {monthStats.monthName} {currentYear} Attendance Audit
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-                  Overall academic attendance report for C.V. Raman Polytechnic 3rd Semester CSE.
+                  Overall academic attendance report for C.V. Raman Polytechnic 4th Semester CSE.
                 </p>
               </div>
 

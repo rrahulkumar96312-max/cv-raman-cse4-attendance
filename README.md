@@ -1,6 +1,6 @@
-# C.V. Raman Polytechnic - 3rd Sem CSE Attendance & Timetable Portal
+# C.V. Raman Polytechnic - 4th Sem CSE Attendance & Timetable Portal
 
-A modern, high-agency web application designed for students, Class Representatives (CR), and faculty of **C.V. Raman Polytechnic, Bhubaneswar** for tracking, marking, and managing attendance and schedules according to the official **3rd Semester CSE Winter-2026 Timetable** (w.e.f. 01.07.2026).
+A modern, high-agency web application designed for students, Class Representatives (CR), and faculty of **C.V. Raman Polytechnic, Bhubaneswar** for tracking, marking, and managing attendance and schedules according to the official **4th Semester Diploma CSE Timetable** (Room No.: 13 | w.e.f. 12.12.2026 to 17.04.2027).
 
 ---
 
@@ -9,7 +9,7 @@ A modern, high-agency web application designed for students, Class Representativ
 - **Daily Attendance Marking**:
   - Live weekday detection (Mon - Sat) and period highlights.
   - One-tap **Present**, **Absent**, or **No Class / Holiday** status.
-  - Support for **Group 1 (GR1)** and **Group 2 (GR2)** lab rotations.
+  - Support for **Group 1 (GR1)**, **Group 2 (GR2)**, and **Group 3 (GR3)** lab rotations.
   - "Mark All Present" batch action with celebratory confetti.
 - **75% SCTE&VT Bunk Planner & Compliance Advisor**:
   - Real-time calculation of **Safe Bunk Margin** (how many classes you can skip while remaining above 75%).
@@ -29,19 +29,20 @@ A modern, high-agency web application designed for students, Class Representativ
 
 ---
 
-## 🏛️ Subjects & Faculty Mapping (Winter-2026)
+## 🏛️ Subjects & Faculty Mapping (4th Sem | W.E.F. 12.12.2026 to 17.04.2027)
 
-| Code | Subject Name | Type | Periods / Wk | Faculty In-Charge | Venue |
+| Code | Subject Name | Type | Credit | Faculty In-Charge | Venue |
 |---|---|---|---|---|---|
-| `CSEPC 201` | Programming with C++ | Theory | 3 | Pradeep Ranjan Dhal (PRD) | Room RN-13 |
-| `CSEPC 203` | Programming with Python | Theory | 3 | Jagadish Mahanta (JM) | Room RN-13 |
-| `CSEPC 205` | Data Structures | Theory | 3 | Sambhu Prasad Panda (SPP) | Room RN-13 |
-| `CSEPC 207` | Digital Electronics & Computer Organization | Theory | 3 | Sambhu Prasad Panda (SPP) | Room RN-13 |
-| `CSEPC 209` | Algorithms | Theory | 3 | Dr. Kshyamasagar Mahanta (KSM) | Room RN-13 |
-| `CSEPC 211` | Programming with C++ Lab | Practical | 4 | Pradeep Ranjan Dhal (PRD), Tilattama Patra (TP) | ACL |
-| `CSEPC 213` | Programming with Python Lab | Practical | 4 | Jagadish Mahanta (JM), Tilattama Patra (TP) | ACL |
-| `CSEPC 215` | Data Structures Lab | Practical | 4 | Sambhu Prasad Panda (SPP), Monalisha Mohapatra (MM), Arnada Palatasingh (AP) | CCL |
-| `CSEPC 217` | Digital Electronics Lab | Practical | 4 | Sabyasachi Patra (SP), Bhagabati Jena (BJ) | DE Lab |
+| `CSEPC 202/TH1` | Operating Systems (OS) | Theory | 3 (3-0-0) | K S Mahanta (KSM) | Room RN-13 |
+| `CSEPC 204/TH2` | Database Management Systems (DBMS) | Theory | 3 (3-0-0) | J Mahanta (JM) | Room RN-13 |
+| `CSEPC 206/TH3` | Computer Networks (CN) | Theory | 3 (3-0-0) | A Das (AD) | Room RN-13 |
+| `CSEPE 202/Th 4(C)` | Blockchain (BC) | Theory | 3 (3-0-0) | I A Hota (IAH) | Room RN-13 |
+| `CSEPE 204/Th 5(C)` | Intelligent Computing (IC) | Theory | 3 (3-0-0) | S P Panda (SPP) | Room RN-13 |
+| `AU 202` | Essence of Indian Knowledge and Tradition (EIKT) | Theory | 2 (2-0-0) | A U Satapathy (AUS) | Room RN-13 |
+| `CSEPC 208/PR1` | Operating Systems Lab (OS LAB) | Practical | 4 (0-0-4) | K S Mahanta (KSM) & T Patra (TP) | ACL |
+| `CSEPC 210/PR2` | Database Management Lab (DBMS LAB) | Practical | 4 (0-0-4) | J Mahanta (JM) & A P Singh (AP) | CCL |
+| `CSEPC 212/PR3` | Computer Networks Lab (CN LAB) | Practical | 4 (0-0-4) | A Das (AD) & S K Dhani (SKD) | CCL |
+| `PR 202/PR4` | Minor Project (MP) | Practical | 4 (0-0-4) | S P Panda (SPP) & A U Satapathy (AUS) | Room RN-13 |
 
 ---
 

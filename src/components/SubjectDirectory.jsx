@@ -15,7 +15,11 @@ import { SUBJECTS, COLLEGE_INFO } from '../data/timetableData';
 export const SubjectDirectory = () => {
   const [filter, setFilter] = useState('ALL'); // 'ALL' | 'Theory' | 'Practical'
 
-  const subjects = Object.values(SUBJECTS).filter((s) => {
+  const allSubjects = Object.values(SUBJECTS);
+  const theoryCount = allSubjects.filter((s) => s.type === 'Theory').length;
+  const practicalCount = allSubjects.filter((s) => s.type === 'Practical').length;
+
+  const subjects = allSubjects.filter((s) => {
     if (filter === 'ALL') return true;
     return s.type === filter;
   });
@@ -35,7 +39,7 @@ export const SubjectDirectory = () => {
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-100 mt-1">
-              3rd Semester CSE Subject Directory
+              4th Semester CSE Subject Directory
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400">
               Complete subject codes, period allocation, allotted faculty, and designated labs.
@@ -52,7 +56,7 @@ export const SubjectDirectory = () => {
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              All Subjects (9)
+              All Subjects ({allSubjects.length})
             </button>
             <button
               onClick={() => setFilter('Theory')}
@@ -62,7 +66,7 @@ export const SubjectDirectory = () => {
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              Theory (5)
+              Theory ({theoryCount})
             </button>
             <button
               onClick={() => setFilter('Practical')}
@@ -72,7 +76,7 @@ export const SubjectDirectory = () => {
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              Practical (4)
+              Practical ({practicalCount})
             </button>
           </div>
         </div>
@@ -132,12 +136,27 @@ export const SubjectDirectory = () => {
                     Designated Venue: <strong className="text-zinc-200 font-mono">{subj.room}</strong>
                   </span>
                 </div>
+
+                {subj.credit && (
+                  <div className="flex items-center gap-2 text-zinc-400">
+                    <BookOpen className="w-4 h-4 text-zinc-500 shrink-0" />
+                    <span>
+                      Credit: <strong className="text-zinc-200 font-mono">{subj.credit}</strong>
+                    </span>
+                  </div>
+                )}
+
+                {subj.contact && (
+                  <div className="text-[11px] text-zinc-500 font-mono pt-1">
+                    Contact: <span className="text-zinc-300">{subj.contact}</span>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Bottom SCTE&VT Tag */}
             <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-              <span>SCTE&VT Winter-2026</span>
+              <span>{COLLEGE_INFO.session}</span>
               <span className="text-emerald-400/80">Min 75% Req.</span>
             </div>
           </div>

@@ -1,153 +1,217 @@
-// C.V. RAMAN POLYTECHNIC, BHUBANESWAR
-// TIME TABLE FOR 3RD SEMESTER CSE FOR THE ACADEMIC SESSION WINTER-2026 (W.E.F. 01.07.2026)
+// C.V. Raman Polytechnic, Bhubaneswar
+// Time table 4th Semester Diploma | Room No.: 13 | W.E.F. 12.12.2026 to 17.04.2027
 
 export const COLLEGE_INFO = {
   name: "C.V. Raman Polytechnic",
   city: "Bhubaneswar, Odisha",
   department: "Department of Computer Science & Engineering",
-  semester: "3rd Semester CSE",
-  session: "Winter-2026",
-  wef: "01.07.2026",
+  semester: "4th Semester CSE",
+  session: "Dec 2026 - Apr 2027",
+  wef: "12.12.2026 to 17.04.2027",
+  approvedDate: "11/12/2026",
   defaultRoom: "RN-13",
   minAttendancePercent: 75,
 };
 
+export const LAB_GROUPS = ["GR1", "GR2", "GR3"];
+
 export const TIME_SLOTS = [
-  { id: "slot-1", label: "10:00 - 11:00", start: "10:00", end: "11:00", isBreak: false },
-  { id: "slot-2", label: "11:00 - 12:00", start: "11:00", end: "12:00", isBreak: false },
-  { id: "slot-3", label: "12:00 - 01:00", start: "12:00", end: "13:00", isBreak: false },
-  { id: "slot-break", label: "01:00 - 02:00", start: "13:00", end: "14:00", isBreak: true, title: "LUNCH BREAK" },
-  { id: "slot-4", label: "02:00 - 03:00", start: "14:00", end: "15:00", isBreak: false },
-  { id: "slot-5", label: "03:00 - 04:00", start: "15:00", end: "16:00", isBreak: false },
-  { id: "slot-6", label: "04:00 - 05:00", start: "16:00", end: "17:00", isBreak: false },
+  { id: "slot-1", label: "09:30 - 10:30", start: "09:30", end: "10:30", isBreak: false },
+  { id: "slot-2", label: "10:30 - 11:30", start: "10:30", end: "11:30", isBreak: false },
+  { id: "slot-3", label: "11:30 - 12:30", start: "11:30", end: "12:30", isBreak: false },
+  { id: "slot-break", label: "12:30 - 01:30", start: "12:30", end: "13:30", isBreak: true, title: "BREAK" },
+  { id: "slot-4", label: "01:30 - 02:30", start: "13:30", end: "14:30", isBreak: false },
+  { id: "slot-5", label: "02:30 - 03:30", start: "14:30", end: "15:30", isBreak: false },
+  { id: "slot-6", label: "03:30 - 04:30", start: "15:30", end: "16:30", isBreak: false },
 ];
 
 export const SUBJECTS = {
-  // Theory Subjects (3 Periods each)
-  "CSEPC-201": {
-    code: "CSEPC 201",
-    name: "Programming with C++",
-    short: "C++",
+  // Theory Subjects
+  "CSEPC-202": {
+    code: "CSEPC 202/TH1",
+    name: "Operating Systems",
+    short: "OS",
     type: "Theory",
+    credit: "3 (3-0-0)",
     periodsPerWeek: 3,
-    faculty: "Pradeep Ranjan Dhal",
-    facultyShort: "PRD",
+    faculty: "K S Mahanta",
+    facultyShort: "KSM",
+    contact: "7008983087",
+    email: "k.mahanta@cvrp.edu.in",
     room: "RN-13",
     color: "from-sky-500/20 to-sky-600/10 border-sky-500/40 text-sky-400",
     badgeColor: "bg-sky-500/10 text-sky-400 border-sky-500/30",
     accentHex: "#0284c7"
   },
-  "CSEPC-203": {
-    code: "CSEPC 203",
-    name: "Programming with Python",
-    short: "PYTHON",
+  "CSEPC-204": {
+    code: "CSEPC 204/TH2",
+    name: "Database Management Systems",
+    short: "DBMS",
     type: "Theory",
+    credit: "3 (3-0-0)",
     periodsPerWeek: 3,
-    faculty: "Jagadish mahanta",
+    faculty: "J Mahanta",
     facultyShort: "JM",
+    contact: "9861833559",
+    email: "jagadish.mahanta@cvrp.edu.in",
     room: "RN-13",
     color: "from-amber-500/20 to-amber-600/10 border-amber-500/40 text-amber-400",
     badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30",
     accentHex: "#d97706"
   },
-  "CSEPC-205": {
-    code: "CSEPC 205",
-    name: "Data Structures",
-    short: "DS",
+  "CSEPC-206": {
+    code: "CSEPC 206/TH3",
+    name: "Computer Networks",
+    short: "CN",
     type: "Theory",
+    credit: "3 (3-0-0)",
     periodsPerWeek: 3,
-    faculty: "Sambhu Prasad Panda",
-    facultyShort: "SPP",
+    faculty: "A Das",
+    facultyShort: "AD",
+    contact: "9861804666",
+    email: "amardeep@cvrp.edu.in",
     room: "RN-13",
     color: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/40 text-emerald-400",
     badgeColor: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
     accentHex: "#059669"
   },
-  "CSEPC-207": {
-    code: "CSEPC 207",
-    name: "Digital Electronics and Computer Organization",
-    short: "DE & CO",
+  "CSEPE-202": {
+    code: "CSEPE 202/Th 4(C)",
+    name: "Blockchain",
+    short: "BC",
     type: "Theory",
+    credit: "3 (3-0-0)",
     periodsPerWeek: 3,
-    faculty: "Sambhu Prasad Panda",
-    facultyShort: "SPP",
+    faculty: "I A Hota",
+    facultyShort: "IAH",
+    contact: "7894311152",
+    email: "ipsitaankita.hota@cvrp.edu.in",
     room: "RN-13",
     color: "from-indigo-500/20 to-indigo-600/10 border-indigo-500/40 text-indigo-400",
     badgeColor: "bg-indigo-500/10 text-indigo-400 border-indigo-500/30",
     accentHex: "#6366f1"
   },
-  "CSEPC-209": {
-    code: "CSEPC 209",
-    name: "Algorithms",
-    short: "ALGORITHM",
+  "CSEPE-204": {
+    code: "CSEPE 204/Th 5(C)",
+    name: "Intelligent Computing",
+    short: "IC",
     type: "Theory",
+    credit: "3 (3-0-0)",
     periodsPerWeek: 3,
-    faculty: "Dr. Kshyamasagar Mahanta",
-    facultyShort: "KSM",
+    faculty: "S P Panda",
+    facultyShort: "SPP",
+    contact: "6371417088",
+    email: "sambhu.prasad.panda@gmail.com",
     room: "RN-13",
     color: "from-violet-500/20 to-violet-600/10 border-violet-500/40 text-violet-400",
     badgeColor: "bg-violet-500/10 text-violet-400 border-violet-500/30",
     accentHex: "#7c3aed"
   },
+  "AU-202": {
+    code: "AU 202",
+    name: "Essence of Indian Knowledge and Tradition",
+    short: "EIKT",
+    type: "Theory",
+    credit: "2 (2-0-0)",
+    periodsPerWeek: 2,
+    faculty: "A U Satapathy",
+    facultyShort: "AUS",
+    contact: "9348140747",
+    email: "anupam.satapathy@cvrp.edu.in",
+    room: "RN-13",
+    color: "from-lime-500/20 to-lime-600/10 border-lime-500/40 text-lime-400",
+    badgeColor: "bg-lime-500/10 text-lime-400 border-lime-500/30",
+    accentHex: "#65a30d"
+  },
 
-  // Practical Labs (4 Periods each)
-  "CSEPC-211": {
-    code: "CSEPC 211",
-    name: "Programming with C++ Lab",
-    short: "C++ LAB",
+  // Practical Labs & Minor Project (4 Periods each)
+  "CSEPC-208": {
+    code: "CSEPC 208/PR1",
+    name: "Operating Systems Lab",
+    short: "OS LAB",
     type: "Practical",
+    credit: "4 (0-0-4)",
     periodsPerWeek: 4,
-    faculty: "Pradeep Ranjan Dhal (PRD), Tilattama patra (TP)",
-    facultyShort: "PRD, TP",
+    faculty: "K S Mahanta (KSM) & T Patra (TP)",
+    facultyShort: "KSM, TP",
+    contact: "7008983087 & 7847887397",
+    email: "k.mahanta@cvrp.edu.in",
     room: "ACL",
     color: "from-cyan-500/20 to-cyan-600/10 border-cyan-500/40 text-cyan-400",
     badgeColor: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
     accentHex: "#0891b2"
   },
-  "CSEPC-213": {
-    code: "CSEPC 213",
-    name: "Programming with Python Lab",
-    short: "PYTHON LAB",
+  "CSEPC-210": {
+    code: "CSEPC 210/PR2",
+    name: "Database Management Lab",
+    short: "DBMS LAB",
     type: "Practical",
+    credit: "4 (0-0-4)",
     periodsPerWeek: 4,
-    faculty: "Jagadish mahanta (JM), Tilattama patra (TP)",
-    facultyShort: "JM, TP",
-    room: "ACL",
+    faculty: "J Mahanta (JM) & A P Singh (AP)",
+    facultyShort: "JM, AP",
+    contact: "9861833559 & 7894192197",
+    email: "jagadish.mahanta@cvrp.edu.in",
+    room: "CCL",
     color: "from-orange-500/20 to-orange-600/10 border-orange-500/40 text-orange-400",
     badgeColor: "bg-orange-500/10 text-orange-400 border-orange-500/30",
     accentHex: "#ea580c"
   },
-  "CSEPC-215": {
-    code: "CSEPC 215",
-    name: "Data Structures Lab",
-    short: "DS LAB",
+  "CSEPC-212": {
+    code: "CSEPC 212/PR3",
+    name: "Computer Networks Lab",
+    short: "CN LAB",
     type: "Practical",
+    credit: "4 (0-0-4)",
     periodsPerWeek: 4,
-    faculty: "Sambhu Prasad Panda (SPP), Monalisha mohapatra (MM), Arnada Palatasingh (AP)",
-    facultyShort: "SPP, MM, AP",
+    faculty: "A Das (AD) & S K Dhani (SKD)",
+    facultyShort: "AD, SKD",
+    contact: "9861804666 & 9658919442",
+    email: "amardeep@cvrp.edu.in",
     room: "CCL",
     color: "from-teal-500/20 to-teal-600/10 border-teal-500/40 text-teal-400",
     badgeColor: "bg-teal-500/10 text-teal-400 border-teal-500/30",
     accentHex: "#0d9488"
   },
-  "CSEPC-217": {
-    code: "CSEPC 217",
-    name: "Digital Electronics Lab",
-    short: "DE LAB",
+  "PR-202": {
+    code: "PR 202/PR4",
+    name: "Minor Project",
+    short: "MP",
     type: "Practical",
+    credit: "4 (0-0-4)",
     periodsPerWeek: 4,
-    faculty: "Sabyasachi patra (SP), Bhagabati Jena (BJ)",
-    facultyShort: "SP, BJ",
-    room: "DE Lab",
+    faculty: "S P Panda (SPP) & A U Satapathy (AUS)",
+    facultyShort: "SPP, AUS",
+    contact: "6371417088 & 9348140747",
+    email: "sambhu.prasad.panda@gmail.com",
+    room: "RN-13",
     color: "from-rose-500/20 to-rose-600/10 border-rose-500/40 text-rose-400",
     badgeColor: "bg-rose-500/10 text-rose-400 border-rose-500/30",
     accentHex: "#e11d48"
   },
 };
 
-// Weekly Timetable Grid
-// Note: 11:00-1:00 is a 2-hour lab block (periods 2 & 3).
-// On Friday 3:00-5:00 and Saturday 2:00-4:00 are also 2-hour lab blocks!
+// Helper for 3-group lab block definitions
+const createLabSplit = (slotIndex, time, gr1Key, gr2Key, gr3Key) => {
+  const labMeta = {
+    "CSEPC-208": { subjectKey: "CSEPC-208", name: "OS LAB", faculty: "KSM, TP", room: "ACL" },
+    "CSEPC-210": { subjectKey: "CSEPC-210", name: "DBMS LAB", faculty: "JM, AP", room: "CCL" },
+    "CSEPC-212": { subjectKey: "CSEPC-212", name: "N/W LAB", faculty: "AD, SKD", room: "CCL" },
+  };
+  return {
+    slotIndex,
+    time,
+    durationHours: 2,
+    type: "lab_split",
+    gr1: labMeta[gr1Key],
+    gr2: labMeta[gr2Key],
+    gr3: labMeta[gr3Key],
+  };
+};
+
+// Weekly Timetable Grid (4th Semester Diploma CSE, W.E.F. 12.12.2026 to 17.04.2027)
+// Note: MON-THU 10:30-12:30 and FRI-SAT 09:30-11:30 are 2-hour 3-group lab blocks.
+// THU 02:30-04:30 is a 2-hour Minor Project block.
 export const WEEKLY_TIMETABLE = {
   MON: {
     name: "Monday",
@@ -155,57 +219,43 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "10:00 - 11:00",
+        time: "09:30 - 10:30",
         type: "theory",
-        subjectKey: "CSEPC-205", // DS (SPP) RN-13
+        subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
-        faculty: "SPP"
+        faculty: "IAH"
       },
-      {
-        slotIndex: 1, // Spans 11:00 - 01:00 (2 hours)
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-217", // DE LAB (GR1)(SP,BJ)
-          name: "DE LAB",
-          faculty: "SP, BJ",
-          room: "DE Lab"
-        },
-        gr2: {
-          subjectKey: "CSEPC-211", // C++ LAB (GR2)(PRD,TP) ACL
-          name: "C++ LAB",
-          faculty: "PRD, TP",
-          room: "ACL"
-        }
-      },
+      // 10:30 - 12:30: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
+      createLabSplit(1, "10:30 - 12:30", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "02:00 - 03:00",
+        time: "01:30 - 02:30",
         type: "theory",
-        subjectKey: "CSEPC-203", // PYTHON (JM) RN-13
-        room: "RN-13",
-        faculty: "JM"
-      },
-      {
-        slotIndex: 5,
-        time: "03:00 - 04:00",
-        type: "theory",
-        subjectKey: "CSEPC-209", // ALGORITHM (KSM) RN-13
+        subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
         faculty: "KSM"
       },
       {
+        slotIndex: 5,
+        time: "02:30 - 03:30",
+        type: "theory",
+        subjectKey: "AU-202", // EIKT (AUS) RN-13
+        room: "RN-13",
+        faculty: "AUS"
+      },
+      {
         slotIndex: 6,
-        time: "04:00 - 05:00",
-        type: "free",
-        title: "XXXXX (Free)"
+        time: "03:30 - 04:30",
+        type: "theory",
+        subjectKey: "CSEPC-204", // DBMS (JM) RN-13
+        room: "RN-13",
+        faculty: "JM"
       }
     ]
   },
@@ -215,57 +265,43 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "10:00 - 11:00",
+        time: "09:30 - 10:30",
         type: "theory",
-        subjectKey: "CSEPC-203", // PYTHON (JM) RN-13
+        subjectKey: "CSEPC-204", // DBMS (JM) RN-13
         room: "RN-13",
         faculty: "JM"
       },
-      {
-        slotIndex: 1,
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-211", // C++ LAB (GR1)(PRD,TP) ACL
-          name: "C++ LAB",
-          faculty: "PRD, TP",
-          room: "ACL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-217", // DE LAB (GR2)(SP,BJ)
-          name: "DE LAB",
-          faculty: "SP, BJ",
-          room: "DE Lab"
-        }
-      },
+      // 10:30 - 12:30: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
+      createLabSplit(1, "10:30 - 12:30", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "02:00 - 03:00",
+        time: "01:30 - 02:30",
         type: "theory",
-        subjectKey: "CSEPC-207", // DE&CO (SPP) RN-13
+        subjectKey: "AU-202", // EIKT (AUS) RN-13
         room: "RN-13",
-        faculty: "SPP"
+        faculty: "AUS"
       },
       {
         slotIndex: 5,
-        time: "03:00 - 04:00",
+        time: "02:30 - 03:30",
         type: "theory",
-        subjectKey: "CSEPC-209", // ALGORITHM (KSM) RN-13
+        subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
         faculty: "KSM"
       },
       {
         slotIndex: 6,
-        time: "04:00 - 05:00",
-        type: "free",
-        title: "XXXXX (Free)"
+        time: "03:30 - 04:30",
+        type: "theory",
+        subjectKey: "PR-202", // MP (AUS, SKD) RN-13
+        room: "RN-13",
+        faculty: "AUS, SKD"
       }
     ]
   },
@@ -275,57 +311,43 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "10:00 - 11:00",
+        time: "09:30 - 10:30",
         type: "theory",
-        subjectKey: "CSEPC-207", // DE & CO (SPP) RN-13
+        subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
         faculty: "SPP"
       },
-      {
-        slotIndex: 1,
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-217", // DE LAB (GR1)(SP,BJ)
-          name: "DE LAB",
-          faculty: "SP, BJ",
-          room: "DE Lab"
-        },
-        gr2: {
-          subjectKey: "CSEPC-211", // C++ LAB (GR2)(PRD,TP) ACL
-          name: "C++ LAB",
-          faculty: "PRD, TP",
-          room: "ACL"
-        }
-      },
+      // 10:30 - 12:30: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
+      createLabSplit(1, "10:30 - 12:30", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "02:00 - 03:00",
+        time: "01:30 - 02:30",
         type: "theory",
-        subjectKey: "CSEPC-205", // DS (SPP) RN-13
+        subjectKey: "CSEPC-206", // CN (AD) RN-13
         room: "RN-13",
-        faculty: "SPP"
+        faculty: "AD"
       },
       {
         slotIndex: 5,
-        time: "03:00 - 04:00",
-        type: "theory",
-        subjectKey: "CSEPC-201", // C++ (PRD) RN-13
+        time: "02:30 - 03:30",
+        type: "special",
+        title: "CLASS TEST",
         room: "RN-13",
-        faculty: "PRD"
+        faculty: "Department"
       },
       {
         slotIndex: 6,
-        time: "04:00 - 05:00",
-        type: "free",
-        title: "XXXXX (Free)"
+        time: "03:30 - 04:30",
+        type: "special",
+        title: "NPTEL CLASS",
+        room: "RN-13",
+        faculty: "KSM"
       }
     ]
   },
@@ -335,59 +357,36 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "10:00 - 11:00",
+        time: "09:30 - 10:30",
         type: "theory",
-        subjectKey: "CSEPC-207", // DE & CO (SPP) RN-13
+        subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
         faculty: "SPP"
       },
-      {
-        slotIndex: 1,
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-211", // C++ LAB (GR1)(PRD,TP) ACL
-          name: "C++ LAB",
-          faculty: "PRD, TP",
-          room: "ACL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-217", // DE LAB (GR2)(SP,BJ)
-          name: "DE LAB",
-          faculty: "SP, BJ",
-          room: "DE Lab"
-        }
-      },
+      // 10:30 - 12:30: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
+      createLabSplit(1, "10:30 - 12:30", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "02:00 - 03:00",
+        time: "01:30 - 02:30",
         type: "theory",
-        subjectKey: "CSEPC-203", // PYTHON (JM) RN-13
+        subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
-        faculty: "JM"
+        faculty: "IAH"
       },
       {
         slotIndex: 5,
-        time: "03:00 - 04:00",
+        time: "02:30 - 04:30",
+        durationHours: 2,
         type: "theory",
-        subjectKey: "CSEPC-205", // DS (SPP) RN-13
+        subjectKey: "PR-202", // MINOR PROJECT (SPP, AP) RN-13
         room: "RN-13",
-        faculty: "SPP"
-      },
-      {
-        slotIndex: 6,
-        time: "04:00 - 05:00",
-        type: "study",
-        title: "LIBRARY STUDY",
-        room: "Library",
-        faculty: "Staff"
+        faculty: "SPP, AP"
       }
     ]
   },
@@ -395,63 +394,45 @@ export const WEEKLY_TIMETABLE = {
     name: "Friday",
     fullDay: "Friday",
     periods: [
+      // 09:30 - 11:30: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "09:30 - 11:30", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
-        slotIndex: 0,
-        time: "10:00 - 11:00",
+        slotIndex: 2,
+        time: "11:30 - 12:30",
         type: "theory",
-        subjectKey: "CSEPC-209", // ALGORITHM (KSM) RN-13
+        subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
-        faculty: "KSM"
-      },
-      {
-        slotIndex: 1,
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-213", // PYTHON LAB (GR1)(JM,TP) ACL
-          name: "PYTHON LAB",
-          faculty: "JM, TP",
-          room: "ACL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-215", // DS LAB (GR2)(SPP,MM) CCL
-          name: "DS LAB",
-          faculty: "SPP, MM",
-          room: "CCL"
-        }
+        faculty: "SPP"
       },
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "02:00 - 03:00",
+        time: "01:30 - 02:30",
         type: "theory",
-        subjectKey: "CSEPC-201", // C++ (PRD) RN-13
+        subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
-        faculty: "PRD"
+        faculty: "IAH"
       },
       {
-        slotIndex: 5, // 03:00 - 05:00 2-hour lab slot
-        time: "03:00 - 05:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-215", // DS LAB (GR1)(SPP,MM,AP) CCL
-          name: "DS LAB",
-          faculty: "SPP, MM, AP",
-          room: "CCL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-213", // PYTHON LAB (GR2)(JM,TP) ACL
-          name: "PYTHON LAB",
-          faculty: "JM, TP",
-          room: "ACL"
-        }
+        slotIndex: 5,
+        time: "02:30 - 03:30",
+        type: "theory",
+        subjectKey: "CSEPC-206", // CN (AD) RN-13
+        room: "RN-13",
+        faculty: "AD"
+      },
+      {
+        slotIndex: 6,
+        time: "03:30 - 04:30",
+        type: "theory",
+        subjectKey: "PR-202", // MP (SPP, SKD) RN-13
+        room: "RN-13",
+        faculty: "SPP, SKD"
       }
     ]
   },
@@ -459,67 +440,51 @@ export const WEEKLY_TIMETABLE = {
     name: "Saturday",
     fullDay: "Saturday",
     periods: [
+      // 09:30 - 11:30: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "09:30 - 11:30", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
-        slotIndex: 0,
-        time: "10:00 - 11:00",
+        slotIndex: 2,
+        time: "11:30 - 12:30",
         type: "theory",
-        subjectKey: "CSEPC-201", // C++ (PRD) RN-13
+        subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
-        faculty: "PRD"
-      },
-      {
-        slotIndex: 1,
-        time: "11:00 - 01:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-215", // DS LAB (GR1)(SPP,MM) CCL
-          name: "DS LAB",
-          faculty: "SPP, MM",
-          room: "CCL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-213", // PYTHON LAB (GR2)(JM,TP) ACL
-          name: "PYTHON LAB",
-          faculty: "JM, TP",
-          room: "ACL"
-        }
+        faculty: "KSM"
       },
       {
         slotIndex: 3,
-        time: "01:00 - 02:00",
+        time: "12:30 - 01:30",
         type: "break",
         title: "BREAK"
       },
       {
-        slotIndex: 4, // 02:00 - 04:00 (2 hrs)
-        time: "02:00 - 04:00",
-        durationHours: 2,
-        type: "lab_split",
-        gr1: {
-          subjectKey: "CSEPC-213", // PYTHON LAB (GR1)(JM,TP) ACL
-          name: "PYTHON LAB",
-          faculty: "JM, TP",
-          room: "ACL"
-        },
-        gr2: {
-          subjectKey: "CSEPC-215", // DS LAB (GR2)(SPP,MM,AP) CCL
-          name: "DS LAB",
-          faculty: "SPP, MM, AP",
-          room: "CCL"
-        }
+        slotIndex: 4,
+        time: "01:30 - 02:30",
+        type: "theory",
+        subjectKey: "CSEPC-206", // CN (AD) RN-13
+        room: "RN-13",
+        faculty: "AD"
+      },
+      {
+        slotIndex: 5,
+        time: "02:30 - 03:30",
+        type: "theory",
+        subjectKey: "CSEPC-204", // DBMS (JM) RN-13
+        room: "RN-13",
+        faculty: "JM"
       },
       {
         slotIndex: 6,
-        time: "04:00 - 05:00",
-        type: "free",
-        title: "XXXXX (Free)"
+        time: "03:30 - 04:30",
+        type: "special",
+        title: "TECHNICAL ABILITY",
+        room: "RN-13",
+        faculty: "KSM"
       }
     ]
   }
 };
 
-// Realistic student cohort for C.V. Raman Polytechnic CSE 3rd Semester
+// Realistic student cohort for C.V. Raman Polytechnic CSE 4th Semester
 export const INITIAL_STUDENTS = [
   { roll: "F24045001", name: "Abhilash Mohanty", group: "GR1" },
   { roll: "F24045002", name: "Ananya Priyadarshini Dash", group: "GR1" },
@@ -531,37 +496,38 @@ export const INITIAL_STUDENTS = [
   { roll: "F24045008", name: "Kunal Pradhan", group: "GR1" },
   { roll: "F24045009", name: "Manas Ranjan Rout", group: "GR1" },
   { roll: "F24045010", name: "Om Prakash Swain", group: "GR1" },
-  { roll: "F24045011", name: "Pooja Mohapatra", group: "GR1" },
-  { roll: "F24045012", name: "Pritam Jena", group: "GR1" },
-  { roll: "F24045013", name: "Rakesh Kumar Behera", group: "GR1" },
-  { roll: "F24045014", name: "Rudra Narayan Mishra", group: "GR1" },
-  { roll: "F24045015", name: "Sagarika Sethi", group: "GR1" },
+  { roll: "F24045011", name: "Pooja Mohapatra", group: "GR2" },
+  { roll: "F24045012", name: "Pritam Jena", group: "GR2" },
+  { roll: "F24045013", name: "Rakesh Kumar Behera", group: "GR2" },
+  { roll: "F24045014", name: "Rudra Narayan Mishra", group: "GR2" },
+  { roll: "F24045015", name: "Sagarika Sethi", group: "GR2" },
   { roll: "F24045016", name: "Sameer Panda", group: "GR2" },
   { roll: "F24045017", name: "Sandhya Rani Biswal", group: "GR2" },
   { roll: "F24045018", name: "Satya Prakash Das", group: "GR2" },
   { roll: "F24045019", name: "Shibani Parida", group: "GR2" },
   { roll: "F24045020", name: "Smruti Ranjan Padhi", group: "GR2" },
-  { roll: "F24045021", name: "Soubhagya Nayak", group: "GR2" },
-  { roll: "F24045022", name: "Subhankar Mahapatra", group: "GR2" },
-  { roll: "F24045023", name: "Suchismita Mohanty", group: "GR2" },
-  { roll: "F24045024", name: "Sujeet Kumar Tarai", group: "GR2" },
-  { roll: "F24045025", name: "Suraj Kumar Mallik", group: "GR2" },
-  { roll: "F24045026", name: "Swagatika Dhal", group: "GR2" },
-  { roll: "F24045027", name: "Tanmay Kar", group: "GR2" },
-  { roll: "F24045028", name: "Tushar Kanta Samal", group: "GR2" },
-  { roll: "F24045029", name: "Umakanta Sahu", group: "GR2" },
-  { roll: "F24045030", name: "Vikash Kumar Nayak", group: "GR2" },
+  { roll: "F24045021", name: "Soubhagya Nayak", group: "GR3" },
+  { roll: "F24045022", name: "Subhankar Mahapatra", group: "GR3" },
+  { roll: "F24045023", name: "Suchismita Mohanty", group: "GR3" },
+  { roll: "F24045024", name: "Sujeet Kumar Tarai", group: "GR3" },
+  { roll: "F24045025", name: "Suraj Kumar Mallik", group: "GR3" },
+  { roll: "F24045026", name: "Swagatika Dhal", group: "GR3" },
+  { roll: "F24045027", name: "Tanmay Kar", group: "GR3" },
+  { roll: "F24045028", name: "Tushar Kanta Samal", group: "GR3" },
+  { roll: "F24045029", name: "Umakanta Sahu", group: "GR3" },
+  { roll: "F24045030", name: "Vikash Kumar Nayak", group: "GR3" },
 ];
 
-// Fresh clean initial baseline for a new user
+// Fresh clean initial baseline for a new user (4th Semester CSE)
 export const DEFAULT_PERSONAL_STATS = {
-  "CSEPC-201": { attended: 0, total: 0 },
-  "CSEPC-203": { attended: 0, total: 0 },
-  "CSEPC-205": { attended: 0, total: 0 },
-  "CSEPC-207": { attended: 0, total: 0 },
-  "CSEPC-209": { attended: 0, total: 0 },
-  "CSEPC-211": { attended: 0, total: 0 },
-  "CSEPC-213": { attended: 0, total: 0 },
-  "CSEPC-215": { attended: 0, total: 0 },
-  "CSEPC-217": { attended: 0, total: 0 },
+  "CSEPC-202": { attended: 0, total: 0 },
+  "CSEPC-204": { attended: 0, total: 0 },
+  "CSEPC-206": { attended: 0, total: 0 },
+  "CSEPE-202": { attended: 0, total: 0 },
+  "CSEPE-204": { attended: 0, total: 0 },
+  "AU-202": { attended: 0, total: 0 },
+  "CSEPC-208": { attended: 0, total: 0 },
+  "CSEPC-210": { attended: 0, total: 0 },
+  "CSEPC-212": { attended: 0, total: 0 },
+  "PR-202": { attended: 0, total: 0 },
 };

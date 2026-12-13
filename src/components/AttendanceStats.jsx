@@ -187,7 +187,7 @@ export const AttendanceStats = ({
                 : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
-            All (9)
+            All (10)
           </button>
           <button
             onClick={() => setFilterType('THEORY')}
@@ -197,7 +197,7 @@ export const AttendanceStats = ({
                 : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
-            Theory (5)
+            Theory (6)
           </button>
           <button
             onClick={() => setFilterType('PRACTICAL')}
