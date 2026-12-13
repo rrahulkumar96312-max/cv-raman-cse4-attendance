@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckSquare, BookOpen, Calendar, User } from 'lucide-react';
 import { LAB_GROUPS } from '../data/timetableData';
+import { InstallButton } from './InstallButton';
 
 export const Navbar = ({
   activeTab,
@@ -41,22 +42,25 @@ export const Navbar = ({
             </div>
           </button>
 
-          {/* Compact Lab Group Selector */}
-          <div className="flex items-center bg-zinc-900 p-0.5 rounded-lg border border-zinc-800 shrink-0">
-            {LAB_GROUPS.map((grp) => (
-              <button
-                key={grp}
-                type="button"
-                onClick={() => setUserGroup(grp)}
-                className={`px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md transition-all cursor-pointer ${
-                  userGroup === grp
-                    ? 'bg-emerald-500 text-zinc-950 shadow-sm'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                {grp}
-              </button>
-            ))}
+          {/* Install Button + Compact Lab Group Selector */}
+          <div className="flex items-center gap-2 shrink-0">
+            <InstallButton />
+            <div className="flex items-center bg-zinc-900 p-0.5 rounded-lg border border-zinc-800 shrink-0">
+              {LAB_GROUPS.map((grp) => (
+                <button
+                  key={grp}
+                  type="button"
+                  onClick={() => setUserGroup(grp)}
+                  className={`px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md transition-all cursor-pointer ${
+                    userGroup === grp
+                      ? 'bg-emerald-500 text-zinc-950 shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {grp}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
