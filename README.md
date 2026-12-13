@@ -61,7 +61,7 @@ A modern, high-agency web application designed for students, Class Representativ
 ```bash
 # Clone the repository
 git clone <your-repo-url>
-cd cv-raman-cse3-attendance
+cd cv-raman-cse4-attendance
 
 # Install dependencies
 npm install
