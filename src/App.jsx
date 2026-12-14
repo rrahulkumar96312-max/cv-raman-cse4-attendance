@@ -79,38 +79,75 @@ export function App() {
   const isSyncEnabled = (id) =>
     typeof id === 'string' && (id.startsWith('tg:') ? id.length >= 8 : id.length >= 10);
 
-  // Pull synced attendance from Netlify Postgres when Sync ID / phone is set
+  const handleChangeGroup = (newGroup) => {
+    setUserGroup(newGroup);
+    if (isSyncEnabled(whatsappPhone)) {
+      syncToServer('PUT', {
+        phone: whatsappPhone,
+        name: studentName,
+        regNumber,
+        labGroup: newGroup,
+      });
+    }
+  };
+
+  // Pull synced attendance from Netlify Postgres (on mount, phone change, and app focus)
   useEffect(() => {
     if (!isSyncEnabled(whatsappPhone)) return;
 
     let cancelled = false;
-    fetch(`/api/attendance?phone=${encodeURIComponent(whatsappPhone)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data) return;
-        if (data.student) {
-          if (data.student.name) {
-            setStudentName(data.student.name);
-            localStorage.setItem('cvrp_student_name', data.student.name);
-          }
-          if (data.student.regNumber) {
-            setRegNumber(data.student.regNumber);
-            localStorage.setItem('cvrp_reg_number', data.student.regNumber);
-          }
-          if (['GR1', 'GR2', 'GR3'].includes(data.student.labGroup)) {
-            setUserGroup(data.student.labGroup);
-          }
-        }
-        if (data.records && Object.keys(data.records).length > 0) {
-          setAttendanceRecords((prev) => ({ ...prev, ...data.records }));
-        }
+    const pullFromServer = () => {
+      fetch(`/api/attendance?phone=${encodeURIComponent(whatsappPhone)}`, {
+        cache: 'no-store',
       })
-      .catch(() => {
-        // Offline or local dev without Netlify backend
-      });
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data) return;
+          const targetGroup = ['GR1', 'GR2', 'GR3'].includes(data.student?.labGroup)
+            ? data.student.labGroup
+            : 'GR1';
+
+          if (data.student) {
+            if (data.student.name) {
+              setStudentName(data.student.name);
+              localStorage.setItem('cvrp_student_name', data.student.name);
+            }
+            if (data.student.regNumber) {
+              setRegNumber(data.student.regNumber);
+              localStorage.setItem('cvrp_reg_number', data.student.regNumber);
+            }
+            if (['GR1', 'GR2', 'GR3'].includes(data.student.labGroup)) {
+              setUserGroup(data.student.labGroup);
+            }
+          }
+
+          if (data.records) {
+            setAttendanceRecords((prev) => {
+              const next = {};
+              Object.entries(prev).forEach(([k, v]) => {
+                if (!k.endsWith(`_${targetGroup}`)) next[k] = v;
+              });
+              return { ...next, ...data.records };
+            });
+          }
+        })
+        .catch(() => {
+          // Offline or local dev without Netlify backend
+        });
+    };
+
+    pullFromServer();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') pullFromServer();
+    };
+    window.addEventListener('focus', pullFromServer);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       cancelled = true;
+      window.removeEventListener('focus', pullFromServer);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [whatsappPhone]);
 
@@ -268,7 +305,7 @@ export function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         userGroup={userGroup}
-        setUserGroup={setUserGroup}
+        setUserGroup={handleChangeGroup}
         studentName={studentName}
         regNumber={regNumber}
         onOpenProfileModal={() => setIsProfileModalOpen(true)}
@@ -308,7 +345,7 @@ export function App() {
         initialReg={regNumber}
         initialPhone={whatsappPhone}
         userGroup={userGroup}
-        setUserGroup={setUserGroup}
+        setUserGroup={handleChangeGroup}
         onSave={handleSaveProfile}
       />
 
