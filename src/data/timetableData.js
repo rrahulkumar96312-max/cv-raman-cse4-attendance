@@ -16,13 +16,13 @@ export const COLLEGE_INFO = {
 export const LAB_GROUPS = ["GR1", "GR2", "GR3"];
 
 export const TIME_SLOTS = [
-  { id: "slot-1", label: "09:30 - 10:30", start: "09:30", end: "10:30", isBreak: false },
-  { id: "slot-2", label: "10:30 - 11:30", start: "10:30", end: "11:30", isBreak: false },
-  { id: "slot-3", label: "11:30 - 12:30", start: "11:30", end: "12:30", isBreak: false },
-  { id: "slot-break", label: "12:30 - 01:30", start: "12:30", end: "13:30", isBreak: true, title: "BREAK" },
-  { id: "slot-4", label: "01:30 - 02:30", start: "13:30", end: "14:30", isBreak: false },
-  { id: "slot-5", label: "02:30 - 03:30", start: "14:30", end: "15:30", isBreak: false },
-  { id: "slot-6", label: "03:30 - 04:30", start: "15:30", end: "16:30", isBreak: false },
+  { id: "slot-1", label: "10:00 - 11:00", start: "10:00", end: "11:00", isBreak: false },
+  { id: "slot-2", label: "11:00 - 12:00", start: "11:00", end: "12:00", isBreak: false },
+  { id: "slot-3", label: "12:00 - 01:00", start: "12:00", end: "13:00", isBreak: false },
+  { id: "slot-break", label: "01:00 - 02:00", start: "13:00", end: "14:00", isBreak: true, title: "BREAK" },
+  { id: "slot-4", label: "02:00 - 03:00", start: "14:00", end: "15:00", isBreak: false },
+  { id: "slot-5", label: "03:00 - 04:00", start: "15:00", end: "16:00", isBreak: false },
+  { id: "slot-6", label: "04:00 - 05:00", start: "16:00", end: "17:00", isBreak: false },
 ];
 
 export const SUBJECTS = {
@@ -220,8 +220,8 @@ const createLabSplit = (slotIndex, time, gr1Key, gr2Key, gr3Key) => {
 };
 
 // Weekly Timetable Grid (4th Semester Diploma CSE, W.E.F. 12.12.2026 to 17.04.2027)
-// Note: MON-THU 10:30-12:30 and FRI-SAT 09:30-11:30 are 2-hour 3-group lab blocks.
-// THU 02:30-04:30 is a 2-hour Minor Project block.
+// Note: MON-THU 11:00-01:00 and FRI-SAT 10:00-12:00 are 2-hour 3-group lab blocks.
+// THU 03:00-05:00 is a 2-hour Minor Project block.
 export const WEEKLY_TIMETABLE = {
   MON: {
     name: "Monday",
@@ -229,23 +229,23 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "09:30 - 10:30",
+        time: "10:00 - 11:00",
         type: "theory",
         subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
         faculty: "IAH"
       },
-      // 10:30 - 12:30: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
-      createLabSplit(1, "10:30 - 12:30", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
+      // 11:00 - 01:00: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
+      createLabSplit(1, "11:00 - 01:00", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
@@ -253,7 +253,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 03:30",
+        time: "03:00 - 04:00",
         type: "theory",
         subjectKey: "AU-202", // EIKT (AUS) RN-13
         room: "RN-13",
@@ -261,7 +261,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 6,
-        time: "03:30 - 04:30",
+        time: "04:00 - 05:00",
         type: "theory",
         subjectKey: "CSEPC-204", // DBMS (JM) RN-13
         room: "RN-13",
@@ -275,23 +275,23 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "09:30 - 10:30",
+        time: "10:00 - 11:00",
         type: "theory",
         subjectKey: "CSEPC-204", // DBMS (JM) RN-13
         room: "RN-13",
         faculty: "JM"
       },
-      // 10:30 - 12:30: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
-      createLabSplit(1, "10:30 - 12:30", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
+      // 11:00 - 01:00: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
+      createLabSplit(1, "11:00 - 01:00", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "AU-202", // EIKT (AUS) RN-13
         room: "RN-13",
@@ -299,7 +299,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 03:30",
+        time: "03:00 - 04:00",
         type: "theory",
         subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
@@ -307,7 +307,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 6,
-        time: "03:30 - 04:30",
+        time: "04:00 - 05:00",
         type: "theory",
         subjectKey: "PR-202", // MP (AUS, SKD) RN-13
         room: "RN-13",
@@ -321,23 +321,23 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "09:30 - 10:30",
+        time: "10:00 - 11:00",
         type: "theory",
         subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
         faculty: "SPP"
       },
-      // 10:30 - 12:30: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
-      createLabSplit(1, "10:30 - 12:30", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
+      // 11:00 - 01:00: OS LAB GR1 / DBMS LAB GR2 / N/W LAB GR3
+      createLabSplit(1, "11:00 - 01:00", "CSEPC-208", "CSEPC-210", "CSEPC-212"),
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "CSEPC-206", // CN (AD) RN-13
         room: "RN-13",
@@ -345,7 +345,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 03:30",
+        time: "03:00 - 04:00",
         type: "special",
         title: "CLASS TEST",
         room: "RN-13",
@@ -353,7 +353,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 6,
-        time: "03:30 - 04:30",
+        time: "04:00 - 05:00",
         type: "special",
         title: "NPTEL CLASS",
         room: "RN-13",
@@ -367,23 +367,23 @@ export const WEEKLY_TIMETABLE = {
     periods: [
       {
         slotIndex: 0,
-        time: "09:30 - 10:30",
+        time: "10:00 - 11:00",
         type: "theory",
         subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
         faculty: "SPP"
       },
-      // 10:30 - 12:30: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
-      createLabSplit(1, "10:30 - 12:30", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
+      // 11:00 - 01:00: OS LAB GR3 / DBMS LAB GR1 / N/W LAB GR2
+      createLabSplit(1, "11:00 - 01:00", "CSEPC-210", "CSEPC-212", "CSEPC-208"),
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
@@ -391,7 +391,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 04:30",
+        time: "03:00 - 05:00",
         durationHours: 2,
         type: "theory",
         subjectKey: "PR-202", // MINOR PROJECT (SPP, AP) RN-13
@@ -404,11 +404,11 @@ export const WEEKLY_TIMETABLE = {
     name: "Friday",
     fullDay: "Friday",
     periods: [
-      // 09:30 - 11:30: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
-      createLabSplit(0, "09:30 - 11:30", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
+      // 10:00 - 12:00: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "10:00 - 12:00", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
         slotIndex: 2,
-        time: "11:30 - 12:30",
+        time: "12:00 - 01:00",
         type: "theory",
         subjectKey: "CSEPE-204", // IC (SPP) RN-13
         room: "RN-13",
@@ -416,13 +416,13 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "CSEPE-202", // BC (IAH) RN-13
         room: "RN-13",
@@ -430,7 +430,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 03:30",
+        time: "03:00 - 04:00",
         type: "theory",
         subjectKey: "CSEPC-206", // CN (AD) RN-13
         room: "RN-13",
@@ -438,7 +438,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 6,
-        time: "03:30 - 04:30",
+        time: "04:00 - 05:00",
         type: "theory",
         subjectKey: "PR-202", // MP (SPP, SKD) RN-13
         room: "RN-13",
@@ -450,11 +450,11 @@ export const WEEKLY_TIMETABLE = {
     name: "Saturday",
     fullDay: "Saturday",
     periods: [
-      // 09:30 - 11:30: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
-      createLabSplit(0, "09:30 - 11:30", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
+      // 10:00 - 12:00: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "10:00 - 12:00", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
         slotIndex: 2,
-        time: "11:30 - 12:30",
+        time: "12:00 - 01:00",
         type: "theory",
         subjectKey: "CSEPC-202", // OS (KSM) RN-13
         room: "RN-13",
@@ -462,13 +462,13 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 3,
-        time: "12:30 - 01:30",
+        time: "01:00 - 02:00",
         type: "break",
         title: "BREAK"
       },
       {
         slotIndex: 4,
-        time: "01:30 - 02:30",
+        time: "02:00 - 03:00",
         type: "theory",
         subjectKey: "CSEPC-206", // CN (AD) RN-13
         room: "RN-13",
@@ -476,7 +476,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 5,
-        time: "02:30 - 03:30",
+        time: "03:00 - 04:00",
         type: "theory",
         subjectKey: "CSEPC-204", // DBMS (JM) RN-13
         room: "RN-13",
@@ -484,7 +484,7 @@ export const WEEKLY_TIMETABLE = {
       },
       {
         slotIndex: 6,
-        time: "03:30 - 04:30",
+        time: "04:00 - 05:00",
         type: "special",
         title: "TECHNICAL ABILITY",
         room: "RN-13",
