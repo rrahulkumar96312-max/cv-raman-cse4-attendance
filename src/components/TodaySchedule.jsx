@@ -121,7 +121,7 @@ export const TodaySchedule = ({
       ...lines,
       '',
       `Overall: *${overallPercent}%* (${totalAttended}/${totalConducted} hrs)`,
-      'https://cvatt.netlify.app',
+      window.location.origin,
     ].join('\n');
 
     const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
