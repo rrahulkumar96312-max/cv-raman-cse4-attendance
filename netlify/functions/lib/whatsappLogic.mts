@@ -283,7 +283,8 @@ export const formatStatusMessage = (
     totalConducted += s.total;
     if (s.total > 0) {
       const pct = calculatePercentage(s.attended, s.total);
-      lines.push(`• *${subj.short}*: ${pct}% (${s.attended}/${s.total})`);
+      const semInfo = subj.totalHours ? ` / ${subj.totalHours}h` : '';
+      lines.push(`• *${subj.short}*: ${pct}% (${s.attended}/${s.total}${semInfo})`);
     }
   });
 

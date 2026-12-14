@@ -31,18 +31,18 @@ A modern, high-agency web application designed for students, Class Representativ
 
 ## 🏛️ Subjects & Faculty Mapping (4th Sem | W.E.F. 12.12.2026 to 17.04.2027)
 
-| Code | Subject Name | Type | Credit | Faculty In-Charge | Venue |
+| Code | Subject Name | Type | Total Hrs | Faculty In-Charge | Venue |
 |---|---|---|---|---|---|
-| `CSEPC 202/TH1` | Operating Systems (OS) | Theory | 3 (3-0-0) | K S Mahanta (KSM) | Room RN-13 |
-| `CSEPC 204/TH2` | Database Management Systems (DBMS) | Theory | 3 (3-0-0) | J Mahanta (JM) | Room RN-13 |
-| `CSEPC 206/TH3` | Computer Networks (CN) | Theory | 3 (3-0-0) | A Das (AD) | Room RN-13 |
-| `CSEPE 202/Th 4(C)` | Blockchain (BC) | Theory | 3 (3-0-0) | I A Hota (IAH) | Room RN-13 |
-| `CSEPE 204/Th 5(C)` | Intelligent Computing (IC) | Theory | 3 (3-0-0) | S P Panda (SPP) | Room RN-13 |
-| `AU 202` | Essence of Indian Knowledge and Tradition (EIKT) | Theory | 2 (2-0-0) | A U Satapathy (AUS) | Room RN-13 |
-| `CSEPC 208/PR1` | Operating Systems Lab (OS LAB) | Practical | 4 (0-0-4) | K S Mahanta (KSM) & T Patra (TP) | ACL |
-| `CSEPC 210/PR2` | Database Management Lab (DBMS LAB) | Practical | 4 (0-0-4) | J Mahanta (JM) & A P Singh (AP) | CCL |
-| `CSEPC 212/PR3` | Computer Networks Lab (CN LAB) | Practical | 4 (0-0-4) | A Das (AD) & S K Dhani (SKD) | CCL |
-| `PR 202/PR4` | Minor Project (MP) | Practical | 4 (0-0-4) | S P Panda (SPP) & A U Satapathy (AUS) | Room RN-13 |
+| `CSEPC 202/TH1` | Operating Systems (OS) | Theory | 45 hrs | K S Mahanta (KSM) | Room RN-13 |
+| `CSEPC 204/TH2` | Database Management Systems (DBMS) | Theory | 45 hrs | J Mahanta (JM) | Room RN-13 |
+| `CSEPC 206/TH3` | Computer Networks (CN) | Theory | 45 hrs | A Das (AD) | Room RN-13 |
+| `CSEPE 202/Th 4(C)` | Blockchain (BC) | Theory | 45 hrs | I A Hota (IAH) | Room RN-13 |
+| `CSEPE 204/Th 5(C)` | Intelligent Computing (IC) | Theory | 45 hrs | S P Panda (SPP) | Room RN-13 |
+| `AU 202` | Essence of Indian Knowledge and Tradition (EIKT) | Theory | 30 hrs | A U Satapathy (AUS) | Room RN-13 |
+| `CSEPC 208/PR1` | Operating Systems Lab (OS LAB) | Practical | 60 hrs | K S Mahanta (KSM) & T Patra (TP) | ACL |
+| `CSEPC 210/PR2` | Database Management Lab (DBMS LAB) | Practical | 60 hrs | J Mahanta (JM) & A P Singh (AP) | CCL |
+| `CSEPC 212/PR3` | Computer Networks Lab (CN LAB) | Practical | 60 hrs | A Das (AD) & S K Dhani (SKD) | CCL |
+| `PR 202/PR4` | Minor Project (MP) | Practical | 60 hrs | S P Panda (SPP) & A U Satapathy (AUS) | Room RN-13 |
 
 ---
 

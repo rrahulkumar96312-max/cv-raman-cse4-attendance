@@ -89,6 +89,7 @@ export const SubjectDirectory = ({ subjectStats = {} }) => {
                   </div>
                   <div className="text-[11px] font-mono text-zinc-500">
                     {stat.attended}/{stat.total}
+                    {subj.totalHours ? ` • Sem ${subj.totalHours}h` : ''}
                   </div>
                 </div>
               </div>
