@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "cvrp-cse4-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "53ea6a23-af6f-4fc0-9a98-4ec915978ae6",
       "migrations_dir": "d1/migrations"
     }
   ]
