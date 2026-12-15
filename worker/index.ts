@@ -1,9 +1,10 @@
-import { LAB_GROUPS } from '../src/data/timetableData.js';
+import { LAB_GROUPS, SUBJECTS } from '../src/data/timetableData.js';
 import {
   AcademicPeriod,
   AttendanceRecordRow,
   AttendanceStatus,
   findPeriodByTarget,
+  findSubjectKeyByQuery,
   formatDbDate,
   formatHelpMessage,
   formatStatusMessage,
@@ -41,6 +42,7 @@ type StudentRow = {
 
 const VALID_STATUSES = new Set<AttendanceStatus>(['present', 'absent', 'holiday']);
 const isValidDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+const SUBJECT_MAP = SUBJECTS as Record<string, { short: string; name: string }>;
 
 const QUICK_KEYBOARD = {
   keyboard: [
@@ -60,17 +62,22 @@ const getNextDayStr = (dateStr: string): string => {
 const buildTodayInlineKeyboard = (
   dateStr: string,
   periods: AcademicPeriod[],
-  statusByIndex: Record<number, AttendanceStatus>
+  statusByIndex: Record<number, AttendanceStatus>,
+  overrideByIndex: Record<number, string>
 ) => {
   const rows = periods.map((p) => {
     const current = statusByIndex[p.index];
-    const label = `${p.short}${p.weight > 1 ? ` ${p.weight}h` : ''}`;
+    const overrideKey = overrideByIndex[p.index];
+    const displayShort =
+      overrideKey && SUBJECT_MAP[overrideKey] ? SUBJECT_MAP[overrideKey].short : p.short;
+    const isSwapped = Boolean(overrideKey && overrideKey !== p.subjectKey);
+    const label = `${isSwapped ? '⇄ ' : '⇄ '}${displayShort}${p.weight > 1 ? ` ${p.weight}h` : ''}`;
     const pText = current === 'present' ? '✅ P' : 'P';
     const aText = current === 'absent' ? '❌ A' : 'A';
     const oText = current === 'holiday' ? '⚪ Off' : 'Off';
 
     return [
-      { text: label, callback_data: `mark:${dateStr}:${p.index}:present` },
+      { text: label, callback_data: `pick:${dateStr}:${p.index}` },
       { text: pText, callback_data: `mark:${dateStr}:${p.index}:present` },
       { text: aText, callback_data: `mark:${dateStr}:${p.index}:absent` },
       { text: oText, callback_data: `mark:${dateStr}:${p.index}:holiday` },
@@ -91,6 +98,27 @@ const buildTodayInlineKeyboard = (
     ]);
   }
 
+  return { inline_keyboard: rows };
+};
+
+const buildSubjectPickerKeyboard = (
+  dateStr: string,
+  periodIndex: number,
+  defaultShort: string
+) => {
+  const entries = Object.entries(SUBJECT_MAP);
+  const rows: Array<Array<{ text: string; callback_data: string }>> = [];
+  for (let i = 0; i < entries.length; i += 2) {
+    const pair = entries.slice(i, i + 2).map(([key, subj]) => ({
+      text: subj.short,
+      callback_data: `setsub:${dateStr}:${periodIndex}:${key}`,
+    }));
+    rows.push(pair);
+  }
+  rows.push([
+    { text: `↩️ Reset (${defaultShort})`, callback_data: `setsub:${dateStr}:${periodIndex}:reset` },
+    { text: '⬅️ Back', callback_data: `day:${dateStr}` },
+  ]);
   return { inline_keyboard: rows };
 };
 
@@ -175,25 +203,31 @@ const ensureStudent = async (
   return student || { phone: accountId, name: firstName, reg_number: '', lab_group: 'GR1' };
 };
 
-const loadDayStatusMap = async (
+const loadDayState = async (
   db: D1Database,
   accountId: string,
   dateStr: string
-): Promise<Record<number, AttendanceStatus>> => {
+): Promise<{
+  statusByIndex: Record<number, AttendanceStatus>;
+  overrideByIndex: Record<number, string>;
+}> => {
   const { results } = await db
     .prepare(
-      `SELECT attendance_date, period_index, status
+      `SELECT attendance_date, period_index, status, subject_key
        FROM attendance_records
        WHERE phone = ? AND attendance_date = ?`
     )
     .bind(accountId, dateStr)
     .all<AttendanceRecordRow>();
 
-  const map: Record<number, AttendanceStatus> = {};
+  const statusByIndex: Record<number, AttendanceStatus> = {};
+  const overrideByIndex: Record<number, string> = {};
   results.forEach((r) => {
-    map[Number(r.period_index)] = r.status;
+    const idx = Number(r.period_index);
+    statusByIndex[idx] = r.status;
+    if (r.subject_key) overrideByIndex[idx] = r.subject_key;
   });
-  return map;
+  return { statusByIndex, overrideByIndex };
 };
 
 const loadAllRecords = async (
@@ -202,7 +236,7 @@ const loadAllRecords = async (
 ): Promise<AttendanceRecordRow[]> => {
   const { results } = await db
     .prepare(
-      `SELECT attendance_date, period_index, status
+      `SELECT attendance_date, period_index, status, subject_key
        FROM attendance_records
        WHERE phone = ?`
     )
@@ -216,16 +250,39 @@ const upsertRecord = (
   accountId: string,
   dateStr: string,
   periodIndex: number,
-  status: AttendanceStatus
+  status: AttendanceStatus,
+  subjectKey: string | null = null
 ) =>
   db
     .prepare(
-      `INSERT INTO attendance_records (phone, attendance_date, period_index, status, updated_at)
-       VALUES (?, ?, ?, ?, datetime('now'))
+      `INSERT INTO attendance_records (phone, attendance_date, period_index, status, subject_key, updated_at)
+       VALUES (?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT (phone, attendance_date, period_index)
-       DO UPDATE SET status = excluded.status, updated_at = datetime('now')`
+       DO UPDATE SET
+         status = excluded.status,
+         subject_key = COALESCE(excluded.subject_key, attendance_records.subject_key),
+         updated_at = datetime('now')`
     )
-    .bind(accountId, dateStr, periodIndex, status);
+    .bind(accountId, dateStr, periodIndex, status, subjectKey);
+
+const setSubjectOverride = async (
+  db: D1Database,
+  accountId: string,
+  dateStr: string,
+  periodIndex: number,
+  subjectKey: string | null,
+  fallbackStatus: AttendanceStatus = 'present'
+) => {
+  await db
+    .prepare(
+      `INSERT INTO attendance_records (phone, attendance_date, period_index, status, subject_key, updated_at)
+       VALUES (?, ?, ?, ?, ?, datetime('now'))
+       ON CONFLICT (phone, attendance_date, period_index)
+       DO UPDATE SET subject_key = excluded.subject_key, updated_at = datetime('now')`
+    )
+    .bind(accountId, dateStr, periodIndex, fallbackStatus, subjectKey)
+    .run();
+};
 
 const buildTodayPayload = async (
   db: D1Database,
@@ -234,9 +291,9 @@ const buildTodayPayload = async (
   dateStr: string
 ) => {
   const periods = getAcademicPeriods(dateStr, labGroup);
-  const map = await loadDayStatusMap(db, accountId, dateStr);
-  const text = formatTodayMessage(dateStr, labGroup, periods, map);
-  const inlineMarkup = buildTodayInlineKeyboard(dateStr, periods, map);
+  const { statusByIndex, overrideByIndex } = await loadDayState(db, accountId, dateStr);
+  const text = formatTodayMessage(dateStr, labGroup, periods, statusByIndex, overrideByIndex);
+  const inlineMarkup = buildTodayInlineKeyboard(dateStr, periods, statusByIndex, overrideByIndex);
   return { text, inlineMarkup, periods };
 };
 
@@ -269,6 +326,55 @@ const handleCallbackQuery = async (env: Env, callbackQuery: any) => {
     return;
   }
 
+  if (action === 'pick') {
+    const periodIndex = Number(parts[2]);
+    const periods = getAcademicPeriods(dateStr, labGroup);
+    const period = periods.find((p) => p.index === periodIndex);
+    if (!period) {
+      await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId });
+      return;
+    }
+    await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId });
+    const promptText = `⇄ *Change Subject for ${period.time}*\nScheduled: *${period.name}* (${period.short})\n\nPick the subject that was actually taught:`;
+    await editTelegramMessage(
+      env,
+      chatId,
+      messageId,
+      promptText,
+      buildSubjectPickerKeyboard(dateStr, periodIndex, period.short)
+    );
+    return;
+  }
+
+  if (action === 'setsub') {
+    const periodIndex = Number(parts[2]);
+    const chosen = parts[3];
+    const periods = getAcademicPeriods(dateStr, labGroup);
+    const period = periods.find((p) => p.index === periodIndex);
+    if (!period) {
+      await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId });
+      return;
+    }
+
+    const newKey =
+      chosen === 'reset' || chosen === period.subjectKey
+        ? null
+        : SUBJECT_MAP[chosen]
+        ? chosen
+        : null;
+
+    await setSubjectOverride(env.DB, accountId, dateStr, periodIndex, newKey, 'present');
+
+    const toast = newKey
+      ? `⇄ Changed to ${SUBJECT_MAP[newKey].short}`
+      : `↩️ Reset to ${period.short}`;
+    await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId, text: toast });
+
+    const updated = await buildTodayPayload(env.DB, accountId, labGroup, dateStr);
+    await editTelegramMessage(env, chatId, messageId, updated.text, updated.inlineMarkup);
+    return;
+  }
+
   if (action === 'status') {
     await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId });
     const rows = await loadAllRecords(env.DB, accountId);
@@ -284,8 +390,8 @@ const handleCallbackQuery = async (env: Env, callbackQuery: any) => {
       return;
     }
 
-    const currentMap = await loadDayStatusMap(env.DB, accountId, dateStr);
-    const toggledOff = currentMap[periodIndex] === status;
+    const { statusByIndex, overrideByIndex } = await loadDayState(env.DB, accountId, dateStr);
+    const toggledOff = statusByIndex[periodIndex] === status;
 
     if (toggledOff) {
       await env.DB
@@ -296,16 +402,24 @@ const handleCallbackQuery = async (env: Env, callbackQuery: any) => {
         .bind(accountId, dateStr, periodIndex)
         .run();
     } else {
-      await upsertRecord(env.DB, accountId, dateStr, periodIndex, status).run();
+      await upsertRecord(
+        env.DB,
+        accountId,
+        dateStr,
+        periodIndex,
+        status,
+        overrideByIndex[periodIndex] || null
+      ).run();
     }
 
     const periods = getAcademicPeriods(dateStr, labGroup);
     const period = periods.find((p) => p.index === periodIndex);
+    const activeKey = overrideByIndex[periodIndex] || period?.subjectKey;
+    const shortName = (activeKey && SUBJECT_MAP[activeKey]?.short) || period?.short || 'class';
+
     const toast = toggledOff
-      ? `Cleared ${period?.short || 'class'}`
-      : `${status === 'present' ? '✅ Present' : status === 'absent' ? '❌ Absent' : '⚪ Off'}: ${
-          period?.short || 'class'
-        }`;
+      ? `Cleared ${shortName}`
+      : `${status === 'present' ? '✅ Present' : status === 'absent' ? '❌ Absent' : '⚪ Off'}: ${shortName}`;
 
     await callTelegram(env, 'answerCallbackQuery', { callback_query_id: queryId, text: toast });
     const updated = await buildTodayPayload(env.DB, accountId, labGroup, dateStr);
@@ -367,7 +481,7 @@ const handleTelegramMessage = async (
     const { text, inlineMarkup } = await buildTodayPayload(env.DB, accountId, labGroup, today);
     const body =
       cmd.type === 'help'
-        ? `👋 *CVRP CSE 4th Sem (${labGroup})*\nTap *P* / *A* / *Off* below to mark attendance:\n\n${text}`
+        ? `👋 *CVRP CSE 4th Sem (${labGroup})*\nTap *P* / *A* / *Off* or *⇄ Subject* to swap a class:\n\n${text}`
         : text;
     await sendTelegramText(env, chatId, body, inlineMarkup);
     return;
@@ -410,7 +524,7 @@ const handleTelegramMessage = async (
 
   if (cmd.type === 'all') {
     if (periods.length === 0) {
-      await sendTelegramText(env, chatId, `📅 *${today}* is Sunday — no classes to mark.`);
+      await sendTelegramText(chatId, `📅 *${today}* is Sunday — no classes to mark.`);
       return;
     }
     await env.DB.batch(
@@ -419,6 +533,42 @@ const handleTelegramMessage = async (
     const { text, inlineMarkup } = await buildTodayPayload(env.DB, accountId, labGroup, today);
     const label = cmd.status === 'present' ? '✅ Marked ALL PRESENT' : '❌ Marked ALL ABSENT';
     await sendTelegramText(env, chatId, `${label}\n\n${text}`, inlineMarkup);
+    return;
+  }
+
+  if (cmd.type === 'swap') {
+    if (periods.length === 0) {
+      await sendTelegramText(env, chatId, `📅 *${today}* is Sunday — no classes today.`);
+      return;
+    }
+    const period = findPeriodByTarget(periods, cmd.target);
+    if (!period) {
+      await sendTelegramText(
+        env,
+        chatId,
+        `❓ Could not find "*${cmd.target}*" in today's schedule. Try \`swap 1 os\`.`
+      );
+      return;
+    }
+    const newSubjectKey = findSubjectKeyByQuery(cmd.subjectQuery);
+    if (!newSubjectKey) {
+      await sendTelegramText(
+        env,
+        chatId,
+        `❓ Unknown subject "*${cmd.subjectQuery}*". Try \`os\`, \`dbms\`, \`cn\`, \`bc\`, \`ic\`, \`eikt\`, \`mp\`.`
+      );
+      return;
+    }
+
+    const finalKey = newSubjectKey === period.subjectKey ? null : newSubjectKey;
+    await setSubjectOverride(env.DB, accountId, today, period.index, finalKey, 'present');
+    const { text, inlineMarkup } = await buildTodayPayload(env.DB, accountId, labGroup, today);
+    await sendTelegramText(
+      env,
+      chatId,
+      `⇄ Updated class to *${SUBJECT_MAP[newSubjectKey].short}*\n\n${text}`,
+      inlineMarkup
+    );
     return;
   }
 
@@ -466,14 +616,19 @@ const handleAttendanceSync = async (req: Request, env: Env): Promise<Response> =
       .first<StudentRow>();
 
     if (!student) {
-      return Response.json({ student: null, records: {} });
+      return Response.json({ student: null, records: {}, overrides: {} });
     }
 
     const rows = await loadAllRecords(env.DB, phone);
     const records: Record<string, string> = {};
+    const overrides: Record<string, string> = {};
     rows.forEach((row) => {
       const dateStr = formatDbDate(row.attendance_date);
-      records[`${dateStr}_period_${row.period_index}_${student.lab_group}`] = row.status;
+      const key = `${dateStr}_period_${row.period_index}_${student.lab_group}`;
+      records[key] = row.status;
+      if (row.subject_key) {
+        overrides[key] = row.subject_key;
+      }
     });
 
     return Response.json({
@@ -484,6 +639,7 @@ const handleAttendanceSync = async (req: Request, env: Env): Promise<Response> =
         labGroup: student.lab_group,
       },
       records,
+      overrides,
     });
   }
 
@@ -537,6 +693,10 @@ const handleAttendanceSync = async (req: Request, env: Env): Promise<Response> =
       const dateStr = String(body?.date || '');
       const periodIndex = Number(body?.periodIndex);
       const status = body?.status;
+      const subjectKey =
+        typeof body?.subjectKey === 'string' && SUBJECT_MAP[body.subjectKey]
+          ? body.subjectKey
+          : null;
 
       if (!isValidDate(dateStr) || !Number.isInteger(periodIndex) || periodIndex < 0) {
         return Response.json({ error: 'Invalid date or periodIndex' }, { status: 400 });
@@ -551,11 +711,30 @@ const handleAttendanceSync = async (req: Request, env: Env): Promise<Response> =
           .bind(phone, dateStr, periodIndex)
           .run();
       } else if (VALID_STATUSES.has(status)) {
-        await upsertRecord(env.DB, phone, dateStr, periodIndex, status).run();
+        await upsertRecord(env.DB, phone, dateStr, periodIndex, status, subjectKey).run();
       } else {
         return Response.json({ error: 'Invalid status' }, { status: 400 });
       }
 
+      return Response.json({ ok: true });
+    }
+
+    if (action === 'swap') {
+      const dateStr = String(body?.date || '');
+      const periodIndex = Number(body?.periodIndex);
+      const subjectKey =
+        typeof body?.subjectKey === 'string' && SUBJECT_MAP[body.subjectKey]
+          ? body.subjectKey
+          : null;
+      const fallbackStatus: AttendanceStatus = VALID_STATUSES.has(body?.status)
+        ? body.status
+        : 'present';
+
+      if (!isValidDate(dateStr) || !Number.isInteger(periodIndex) || periodIndex < 0) {
+        return Response.json({ error: 'Invalid date or periodIndex' }, { status: 400 });
+      }
+
+      await setSubjectOverride(env.DB, phone, dateStr, periodIndex, subjectKey, fallbackStatus);
       return Response.json({ ok: true });
     }
 

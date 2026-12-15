@@ -12,6 +12,7 @@ export type AttendanceRecordRow = {
   attendance_date: string | Date;
   period_index: number;
   status: AttendanceStatus;
+  subject_key?: string | null;
 };
 
 export type AcademicPeriod = {
@@ -35,6 +36,7 @@ export type ParsedCommand =
   | { type: 'mark'; status: AttendanceStatus; target: string }
   | { type: 'group'; group: 'GR1' | 'GR2' | 'GR3' }
   | { type: 'name'; name: string }
+  | { type: 'swap'; target: string; subjectQuery: string }
   | { type: 'unknown'; raw: string };
 
 /** Normalize phone numbers to digits only (matches Meta WhatsApp `from` format). */
@@ -149,6 +151,16 @@ export const parseWhatsAppCommand = (text: string): ParsedCommand => {
     return { type: 'name', name: nameMatch[1].trim() };
   }
 
+  // Subject override commands: "swap 1 os", "change sub2 dbms", "proxy 1 cn", "sub1 = os"
+  const eqMatch = lower.match(/^((?:sub|subject|class|period)?\s*\d+)\s*=\s*(.+)$/);
+  if (eqMatch) {
+    return { type: 'swap', target: eqMatch[1].trim(), subjectQuery: eqMatch[2].trim() };
+  }
+  const swapMatch = lower.match(/^(?:swap|change|proxy|replace)\s+(\S+)\s+(?:to|with|as\s+)?(.+)$/);
+  if (swapMatch) {
+    return { type: 'swap', target: swapMatch[1].trim(), subjectQuery: swapMatch[2].trim() };
+  }
+
   const markMatch = lower.match(/^(?:mark\s+)?(p|present|a|absent|off|holiday|noclass)\s+(.+)$/);
   if (markMatch) {
     const verb = markMatch[1];
@@ -201,6 +213,29 @@ export const findPeriodByTarget = (
   return partial || null;
 };
 
+/** Resolve any subject query (e.g. "os", "dbms lab", "n/w", "mp") to a SUBJECTS key. */
+export const findSubjectKeyByQuery = (query: string): string | null => {
+  const q = String(query || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace('n/w', 'cn')
+    .replace('network lab', 'cn lab')
+    .replace('networks lab', 'cn lab')
+    .replace('minor project', 'mp');
+
+  if (!q) return null;
+
+  const entries = Object.entries(SUBJECTS as Record<string, any>);
+  const exact = entries.find(([, s]) => s.short.toLowerCase() === q);
+  if (exact) return exact[0];
+
+  const partial = entries.find(
+    ([, s]) => s.short.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
+  );
+  return partial ? partial[0] : null;
+};
+
 const statusIcon = (status?: AttendanceStatus): string => {
   if (status === 'present') return '✅ P';
   if (status === 'absent') return '❌ A';
@@ -228,26 +263,30 @@ export const formatTodayMessage = (
   dateStr: string,
   labGroup: string,
   periods: AcademicPeriod[],
-  statusByIndex: Record<number, AttendanceStatus>
+  statusByIndex: Record<number, AttendanceStatus>,
+  overrideByIndex: Record<number, string> = {}
 ): string => {
   const dayCode = getDayCodeForDateStr(dateStr);
   if (dayCode === 'SUN' || periods.length === 0) {
     return `📅 *${dateStr} (Sunday)*\nNo classes scheduled today. Enjoy your holiday!`;
   }
 
-  const lines = periods.map(
-    (p, i) =>
-      `${i + 1}. *${p.short}*${p.weight > 1 ? ` (${p.weight}h)` : ''} • ${p.time}\n    ${statusIcon(
-        statusByIndex[p.index]
-      )} (${p.room})`
-  );
+  const lines = periods.map((p, i) => {
+    const overrideKey = overrideByIndex[p.index];
+    const overrideSubj = overrideKey ? (SUBJECTS as Record<string, any>)[overrideKey] : null;
+    const displayShort = overrideSubj ? overrideSubj.short : p.short;
+    const swapNote = overrideSubj && overrideKey !== p.subjectKey ? ` _(was ${p.short})_` : '';
+    return `${i + 1}. *${displayShort}*${p.weight > 1 ? ` (${p.weight}h)` : ''}${swapNote} • ${
+      p.time
+    }\n    ${statusIcon(statusByIndex[p.index])} (${p.room})`;
+  });
 
   return [
     `📅 *${dayCode} ${dateStr} (${labGroup})*`,
     '',
     ...lines,
     '',
-    'Reply: *all p*, *p 1*, *a 2*, or *status*',
+    'Tap *⇄ Subject* to change teacher/subject, or *P / A / Off*',
   ].join('\n');
 };
 
@@ -267,9 +306,14 @@ export const formatStatusMessage = (
     const match = periods.find((p) => p.index === Number(row.period_index));
     if (!match) return;
 
-    stats[match.subjectKey].total += match.weight;
+    const targetKey =
+      row.subject_key && (SUBJECTS as Record<string, any>)[row.subject_key]
+        ? row.subject_key
+        : match.subjectKey;
+
+    stats[targetKey].total += match.weight;
     if (row.status === 'present') {
-      stats[match.subjectKey].attended += match.weight;
+      stats[targetKey].attended += match.weight;
     }
   });
 

@@ -68,6 +68,20 @@ export function App() {
     return {};
   });
 
+  // Subject overrides when another teacher takes another subject (`recordKey` -> `subjectKey`)
+  const [subjectOverrides, setSubjectOverrides] = useState(() => {
+    const saved = localStorage.getItem('cvrp_cse4_subject_overrides');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (e) {
+        console.error('Failed to parse subject overrides', e);
+      }
+    }
+    return {};
+  });
+
   useEffect(() => {
     localStorage.setItem('cvrp_cse4_user_group', userGroup);
   }, [userGroup]);
@@ -75,6 +89,10 @@ export function App() {
   useEffect(() => {
     localStorage.setItem('cvrp_cse4_daily_records', JSON.stringify(attendanceRecords));
   }, [attendanceRecords]);
+
+  useEffect(() => {
+    localStorage.setItem('cvrp_cse4_subject_overrides', JSON.stringify(subjectOverrides));
+  }, [subjectOverrides]);
 
   const isSyncEnabled = (id) =>
     typeof id === 'string' && (id.startsWith('tg:') ? id.length >= 8 : id.length >= 10);
@@ -130,6 +148,16 @@ export function App() {
               return { ...next, ...data.records };
             });
           }
+
+          if (data.overrides) {
+            setSubjectOverrides((prev) => {
+              const next = {};
+              Object.entries(prev).forEach(([k, v]) => {
+                if (!k.endsWith(`_${targetGroup}`)) next[k] = v;
+              });
+              return { ...next, ...data.overrides };
+            });
+          }
         })
         .catch(() => {
           // Offline or local dev without Netlify backend
@@ -173,10 +201,12 @@ export function App() {
       if (!period || (period.type !== 'theory' && period.type !== 'lab_split')) return;
 
       const weight = period.durationHours || (period.type === 'lab_split' ? 2 : 1);
-      const subjectKey =
+      const defaultSubjectKey =
         period.type === 'lab_split'
           ? getLabForGroup(period, group).subjectKey
           : period.subjectKey;
+      const overrideKey = subjectOverrides[recordKey];
+      const subjectKey = overrideKey && SUBJECTS[overrideKey] ? overrideKey : defaultSubjectKey;
 
       if (!stats[subjectKey]) return;
       stats[subjectKey].total += weight;
@@ -193,7 +223,7 @@ export function App() {
     });
 
     return { subjectStats: stats, totalAttended: attended, totalConducted: total };
-  }, [attendanceRecords, userGroup]);
+  }, [attendanceRecords, subjectOverrides, userGroup]);
 
   const overallPercent = calculatePercentage(totalAttended, totalConducted);
   const statusMeta = getStatusCategory(overallPercent, totalConducted);
@@ -230,6 +260,15 @@ export function App() {
       return next;
     });
 
+    if (nextStatus === null) {
+      setSubjectOverrides((prev) => {
+        if (!prev[recordKey]) return prev;
+        const next = { ...prev };
+        delete next[recordKey];
+        return next;
+      });
+    }
+
     if (isSyncEnabled(whatsappPhone)) {
       const match = recordKey.match(/^(\d{4}-\d{2}-\d{2})_period_(\d+)_(GR[123])$/);
       if (match) {
@@ -240,6 +279,44 @@ export function App() {
           date: match[1],
           periodIndex: Number(match[2]),
           status: nextStatus,
+          subjectKey: nextStatus === null ? null : subjectOverrides[recordKey] || null,
+        });
+      }
+    }
+  };
+
+  // Swap subject when another teacher takes another subject in this slot
+  const handleSwapSubject = (recordKey, defaultSubjectKey, newSubjectKey) => {
+    const finalKey = !newSubjectKey || newSubjectKey === defaultSubjectKey ? null : newSubjectKey;
+
+    setSubjectOverrides((prev) => {
+      const next = { ...prev };
+      if (finalKey === null) {
+        delete next[recordKey];
+      } else {
+        next[recordKey] = finalKey;
+      }
+      return next;
+    });
+
+    // If unmarked and user picked a substitute subject, default to 'present'
+    const currentStatus = attendanceRecords[recordKey];
+    const effectiveStatus = currentStatus || (finalKey ? 'present' : null);
+    if (!currentStatus && finalKey) {
+      setAttendanceRecords((prev) => ({ ...prev, [recordKey]: 'present' }));
+    }
+
+    if (isSyncEnabled(whatsappPhone)) {
+      const match = recordKey.match(/^(\d{4}-\d{2}-\d{2})_period_(\d+)_(GR[123])$/);
+      if (match) {
+        syncToServer('POST', {
+          phone: whatsappPhone,
+          labGroup: userGroup,
+          action: 'swap',
+          date: match[1],
+          periodIndex: Number(match[2]),
+          subjectKey: finalKey,
+          status: effectiveStatus || 'present',
         });
       }
     }
@@ -287,6 +364,14 @@ export function App() {
       return next;
     });
 
+    setSubjectOverrides((prev) => {
+      const next = { ...prev };
+      dayData.periods.forEach((_, idx) => {
+        delete next[`${dateStr}_period_${idx}_${userGroup}`];
+      });
+      return next;
+    });
+
     if (isSyncEnabled(whatsappPhone)) {
       syncToServer('POST', {
         phone: whatsappPhone,
@@ -319,7 +404,9 @@ export function App() {
             todayKey={todayKey}
             userGroup={userGroup}
             attendanceRecords={attendanceRecords}
+            subjectOverrides={subjectOverrides}
             onMarkPeriod={handleMarkPeriod}
+            onSwapSubject={handleSwapSubject}
             onMarkAllDay={handleMarkAllDay}
             onClearDay={handleClearDay}
             totalAttended={totalAttended}

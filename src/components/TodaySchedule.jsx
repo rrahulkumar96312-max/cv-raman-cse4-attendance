@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Calendar as CalendarIcon,
   Share2,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { SUBJECTS, WEEKLY_TIMETABLE } from '../data/timetableData';
 import {
@@ -33,7 +34,9 @@ export const TodaySchedule = ({
   todayKey,
   userGroup,
   attendanceRecords,
+  subjectOverrides = {},
   onMarkPeriod,
+  onSwapSubject,
   onMarkAllDay,
   onClearDay,
   totalAttended,
@@ -41,6 +44,8 @@ export const TodaySchedule = ({
   overallPercent,
   statusMeta,
 }) => {
+  const [editingSlotKey, setEditingSlotKey] = useState(null);
+
   const dateStr = formatDateKey(selectedDate);
   const dayCode = getDayCodeForDate(selectedDate);
   const isToday = dateStr === todayKey;
@@ -102,9 +107,12 @@ export const TodaySchedule = ({
       const isLab = period.type === 'lab_split';
       const weight = period.durationHours || (isLab ? 2 : 1);
       const selectedLab = isLab ? getLabForGroup(period, userGroup) : null;
-      const subjectKey = isLab ? selectedLab.subjectKey : period.subjectKey;
+      const defaultKey = isLab ? selectedLab.subjectKey : period.subjectKey;
+      const key = `${dateStr}_period_${idx}_${userGroup}`;
+      const overrideKey = subjectOverrides[key];
+      const subjectKey = overrideKey && SUBJECTS[overrideKey] ? overrideKey : defaultKey;
       const short = SUBJECTS[subjectKey]?.short || subjectKey;
-      const st = attendanceRecords[`${dateStr}_period_${idx}_${userGroup}`];
+      const st = attendanceRecords[key];
       const badge =
         st === 'present'
           ? '✅ P'
@@ -350,18 +358,27 @@ export const TodaySchedule = ({
             const isLab = period.type === 'lab_split';
             const weight = period.durationHours || (isLab ? 2 : 1);
             const selectedLab = isLab ? getLabForGroup(period, userGroup) : null;
-            const subjectKey = isLab ? selectedLab.subjectKey : period.subjectKey;
-            const faculty = isLab ? selectedLab.faculty : period.faculty;
+            const defaultSubjectKey = isLab ? selectedLab.subjectKey : period.subjectKey;
+            const recordKey = `${dateStr}_period_${idx}_${userGroup}`;
+            const overrideKey = subjectOverrides[recordKey];
+            const isSwapped = Boolean(overrideKey && overrideKey !== defaultSubjectKey && SUBJECTS[overrideKey]);
+            const subjectKey = isSwapped ? overrideKey : defaultSubjectKey;
+            const defaultShort = SUBJECTS[defaultSubjectKey]?.short || defaultSubjectKey;
+            const faculty = isSwapped
+              ? SUBJECTS[subjectKey]?.facultyShort || SUBJECTS[subjectKey]?.faculty
+              : isLab
+              ? selectedLab.faculty
+              : period.faculty;
             const room = isLab ? selectedLab.room : period.room;
             const subject = SUBJECTS[subjectKey];
 
-            const recordKey = `${dateStr}_period_${idx}_${userGroup}`;
             const status = attendanceRecords[recordKey] || null;
+            const isPicking = editingSlotKey === recordKey;
 
             return (
               <div
                 key={recordKey}
-                className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                className={`p-3.5 sm:p-4 rounded-2xl border transition-all space-y-2.5 ${
                   status === 'present'
                     ? 'bg-emerald-950/20 border-emerald-500/40'
                     : status === 'absent'
@@ -371,72 +388,137 @@ export const TodaySchedule = ({
                     : 'bg-zinc-900/60 border-zinc-800'
                 }`}
               >
-                {/* Class Info */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] font-mono text-zinc-400">
-                      {period.time}
-                    </span>
-                    {weight > 1 && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                        {weight}h {isLab ? 'LAB' : 'PR'}
+                <div className="flex items-center justify-between gap-3">
+                  {/* Class Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        {period.time}
                       </span>
-                    )}
+                      {weight > 1 && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                          {weight}h {isLab ? 'LAB' : 'PR'}
+                        </span>
+                      )}
+                      {isSwapped && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Substituted (was {defaultShort})
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 min-w-0">
+                      <span className="text-sm sm:text-base font-semibold text-zinc-100 truncate">
+                        {subject?.name || subjectKey}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setEditingSlotKey(isPicking ? null : recordKey)}
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono border transition-colors shrink-0 cursor-pointer ${
+                          isPicking || isSwapped
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            : 'bg-zinc-950/80 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                        }`}
+                        title="Another teacher took a different subject? Tap to change"
+                      >
+                        <ArrowLeftRight className="w-2.5 h-2.5" />
+                        <span>{isPicking ? 'Close' : 'Swap'}</span>
+                      </button>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 font-mono truncate mt-0.5">
+                      {faculty} • {room}
+                    </div>
                   </div>
-                  <div className="text-sm sm:text-base font-semibold text-zinc-100 truncate mt-0.5">
-                    {subject?.name || subjectKey}
-                  </div>
-                  <div className="text-[11px] text-zinc-400 font-mono truncate mt-0.5">
-                    {faculty} • {room}
+
+                  {/* Big Thumb-Friendly P / A / Off Buttons */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onMarkPeriod(recordKey, 'present')}
+                      className={`w-10 h-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                        status === 'present'
+                          ? 'bg-emerald-500 text-zinc-950 shadow-sm'
+                          : 'bg-zinc-800/80 text-zinc-300 border border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400'
+                      }`}
+                      title="Present (tap again to undo)"
+                      aria-label={`Mark ${subject?.short || subjectKey} present`}
+                    >
+                      <Check className="w-4 h-4 stroke-[2.5]" />
+                      <span className="hidden sm:inline">P</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onMarkPeriod(recordKey, 'absent')}
+                      className={`w-10 h-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                        status === 'absent'
+                          ? 'bg-rose-500 text-zinc-950 shadow-sm'
+                          : 'bg-zinc-800/80 text-zinc-300 border border-zinc-700 hover:border-rose-500/50 hover:text-rose-400'
+                      }`}
+                      title="Absent (tap again to undo)"
+                      aria-label={`Mark ${subject?.short || subjectKey} absent`}
+                    >
+                      <X className="w-4 h-4 stroke-[2.5]" />
+                      <span className="hidden sm:inline">A</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onMarkPeriod(recordKey, 'holiday')}
+                      className={`w-9 h-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                        status === 'holiday'
+                          ? 'bg-zinc-200 text-zinc-950 shadow-sm'
+                          : 'bg-zinc-900 text-zinc-500 border border-zinc-800 hover:text-zinc-300'
+                      }`}
+                      title="No Class / Holiday (tap again to undo)"
+                      aria-label={`Mark ${subject?.short || subjectKey} as no class`}
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Big Thumb-Friendly P / A / Off Buttons */}
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onMarkPeriod(recordKey, 'present')}
-                    className={`w-10 h-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer active:scale-95 ${
-                      status === 'present'
-                        ? 'bg-emerald-500 text-zinc-950 shadow-sm'
-                        : 'bg-zinc-800/80 text-zinc-300 border border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400'
-                    }`}
-                    title="Present (tap again to undo)"
-                    aria-label={`Mark ${subject?.short || subjectKey} present`}
-                  >
-                    <Check className="w-4 h-4 stroke-[2.5]" />
-                    <span className="hidden sm:inline">P</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onMarkPeriod(recordKey, 'absent')}
-                    className={`w-10 h-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer active:scale-95 ${
-                      status === 'absent'
-                        ? 'bg-rose-500 text-zinc-950 shadow-sm'
-                        : 'bg-zinc-800/80 text-zinc-300 border border-zinc-700 hover:border-rose-500/50 hover:text-rose-400'
-                    }`}
-                    title="Absent (tap again to undo)"
-                    aria-label={`Mark ${subject?.short || subjectKey} absent`}
-                  >
-                    <X className="w-4 h-4 stroke-[2.5]" />
-                    <span className="hidden sm:inline">A</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onMarkPeriod(recordKey, 'holiday')}
-                    className={`w-9 h-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all cursor-pointer active:scale-95 ${
-                      status === 'holiday'
-                        ? 'bg-zinc-200 text-zinc-950 shadow-sm'
-                        : 'bg-zinc-900 text-zinc-500 border border-zinc-800 hover:text-zinc-300'
-                    }`}
-                    title="No Class / Holiday (tap again to undo)"
-                    aria-label={`Mark ${subject?.short || subjectKey} as no class`}
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                </div>
+                {/* Inline Subject Swap Picker */}
+                {isPicking && (
+                  <div className="pt-2.5 border-t border-zinc-800/80 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                      <span>Which subject was actually taught?</span>
+                      {isSwapped && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSwapSubject?.(recordKey, defaultSubjectKey, null);
+                            setEditingSlotKey(null);
+                          }}
+                          className="text-amber-300 hover:text-amber-200 font-mono underline cursor-pointer"
+                        >
+                          Reset to {defaultShort}
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Object.entries(SUBJECTS).map(([key, subj]) => {
+                        const active = key === subjectKey;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              onSwapSubject?.(recordKey, defaultSubjectKey, key);
+                              setEditingSlotKey(null);
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border transition-all cursor-pointer ${
+                              active
+                                ? 'bg-amber-500 text-zinc-950 border-amber-400'
+                                : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-600'
+                            }`}
+                          >
+                            {subj.short}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
