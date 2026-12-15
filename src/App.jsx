@@ -30,6 +30,23 @@ const syncToServer = async (method, payload) => {
 };
 
 export function App() {
+  // Theme ('dark' | 'light')
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('cvrp_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('cvrp_theme', theme);
+    document.documentElement.dataset.theme = theme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#f4f4f5' : '#09090b');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+
   // Active Lab Group (GR1 / GR2 / GR3)
   const [userGroup, setUserGroup] = useState(() => {
     const saved = localStorage.getItem('cvrp_cse4_user_group');
@@ -394,6 +411,8 @@ export function App() {
         studentName={studentName}
         regNumber={regNumber}
         onOpenProfileModal={() => setIsProfileModalOpen(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main className="flex-1 max-w-3xl lg:max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckSquare, BookOpen, Calendar, User } from 'lucide-react';
+import { CheckSquare, BookOpen, Calendar, User, Sun, Moon } from 'lucide-react';
 import { LAB_GROUPS } from '../data/timetableData';
 import { InstallButton } from './InstallButton';
 
@@ -11,6 +11,8 @@ export const Navbar = ({
   studentName,
   regNumber,
   onOpenProfileModal,
+  theme = 'dark',
+  onToggleTheme,
 }) => {
   const tabs = [
     { id: 'today', label: 'Today', icon: CheckSquare },
@@ -42,8 +44,21 @@ export const Navbar = ({
             </div>
           </button>
 
-          {/* Install Button + Compact Lab Group Selector */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Theme Toggle + Install Button + Compact Lab Group Selector */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-zinc-100 transition-colors cursor-pointer"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-zinc-400" />
+              )}
+            </button>
             <InstallButton />
             <div className="flex items-center bg-zinc-900 p-0.5 rounded-lg border border-zinc-800 shrink-0">
               {LAB_GROUPS.map((grp) => (
