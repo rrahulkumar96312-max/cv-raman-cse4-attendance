@@ -220,7 +220,7 @@ const createLabSplit = (slotIndex, time, gr1Key, gr2Key, gr3Key) => {
 };
 
 // Weekly Timetable Grid (4th Semester Diploma CSE, W.E.F. 12.12.2026 to 17.04.2027)
-// Note: MON-THU 11:00-01:00 and FRI-SAT 10:00-12:00 are 2-hour 3-group lab blocks.
+// Note: MON-THU 11:00-01:00 and FRI-SAT 09:35-11:35 are 2-hour 3-group lab blocks.
 // THU 03:00-05:00 is a 2-hour Minor Project block.
 export const WEEKLY_TIMETABLE = {
   MON: {
@@ -404,8 +404,8 @@ export const WEEKLY_TIMETABLE = {
     name: "Friday",
     fullDay: "Friday",
     periods: [
-      // 10:00 - 12:00: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
-      createLabSplit(0, "10:00 - 12:00", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
+      // 09:35 - 11:35: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "09:35 - 11:35", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
         slotIndex: 2,
         time: "12:00 - 01:00",
@@ -450,8 +450,8 @@ export const WEEKLY_TIMETABLE = {
     name: "Saturday",
     fullDay: "Saturday",
     periods: [
-      // 10:00 - 12:00: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
-      createLabSplit(0, "10:00 - 12:00", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
+      // 09:35 - 11:35: OS LAB GR2 / DBMS LAB GR3 / N/W LAB GR1
+      createLabSplit(0, "09:35 - 11:35", "CSEPC-212", "CSEPC-208", "CSEPC-210"),
       {
         slotIndex: 2,
         time: "12:00 - 01:00",
